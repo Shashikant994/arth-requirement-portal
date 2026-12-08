@@ -4,19 +4,19 @@ A responsive five-step brief with optional Gemini-assisted follow-up questions a
 
 ## Selected free deployment
 
-**GitHub Pages + Google Apps Script**, with optional Gemini free-tier questions. Follow **[LAUNCH.md](LAUNCH.md)** for the one-time Google-account setup. No paid hosting, persistent disk, SMTP credential or Gmail App Password is required for this route. It uses MailApp under the support account and Script Properties/LockService for durable duplicate protection. A real `/exec` endpoint and owner authorization are still required; those cannot be provisioned with GitHub access alone.
+**GitHub Pages + Google Apps Script**, with optional Gemini free-tier questions. Follow **[LAUNCH.md](LAUNCH.md)** for the one-time Google-account setup. No paid hosting, persistent disk, SMTP credential or Gmail App Password is required for this route. It uses MailApp under the support account and Script Properties/LockService for durable duplicate protection. The owner has authorized and deployed the `/exec` endpoint configured in `public/config.js`. A new deployment/account would still require its owner’s Google authorization; GitHub access alone is not sufficient.
 
 The free backend applies global caps of 20 email attempts and 40 AI attempts per rolling 24 hours. Only predefined category/feature/integration selections reach unpaid Gemini—not client-written notes or answers. Google service quotas, free-model availability and data-use terms still apply. Hosting charges are not required, but no unlimited/free API guarantee is made. Keep Gemini billing disabled for the free-only plan.
 
 ## Current status
 
-- The owner has supplied a deployed public Apps Script `/exec` URL, now connected in `public/config.js`. An anonymous health request returned `ok: true`, `submissions: true`, `ai: true`, and `privacyMode: "choices-only"`. This confirms public configuration availability, **not** actual AI generation or inbox receipt; the release PR remains draft until those are verified.
+- The owner has supplied a deployed public Apps Script `/exec` URL, now connected in `public/config.js`. An anonymous health request returned `ok: true`, `submissions: true`, `ai: true`, and `privacyMode: "choices-only"`. Health flags alone do not prove delivery. Separately, the owner ran the diagnostic successfully with `GEMINI_MODEL=gemini-3.1-flash-lite` (HTTP 200, valid question output), generated questions in the connected preview, submitted a fictional brief, and confirmed receipt of the full details, Q&A and JSON attachment in the support inbox.
 - Routine browser tests override production configuration and block outgoing Apps Script requests, including in new tabs. CI cannot send real emails or consume the owner’s Gemini quota.
 
 - The redesigned frontend, free Apps Script backend and optional Node backend are implemented.
 - The app is deliberately usable without credentials for drafting, but **does not claim to send emails or generate AI questions when services are unconfigured**.
-- Real Gemini calls and real email delivery still require configuration and an end-to-end deployment test. Automated tests use stubbed providers, not real client data.
-- The original GitHub Pages site is not automatically updated by editing or pushing this working branch. Keep the release PR unmerged until the backend is configured and the real delivery test passes; merging to `main` publishes through the existing Pages setup. See [LAUNCH.md](LAUNCH.md) for the remaining account-owner setup.
+- The owner-confirmed end-to-end acceptance test passed. Automated tests remain isolated and use stubbed providers, not real client data. Keep `GEMINI_MODEL=gemini-3.1-flash-lite` in Script Properties; changing this property does not require redeployment. Repository defaults now match this tested selection.
+- Release acceptance is complete. Merging the release PR to `main` publishes through the existing GitHub Pages setup. The static frontend is rooted at `index.html` with `.nojekyll`; backend keys stay in Script Properties, never in the published files. See [LAUNCH.md](LAUNCH.md) for setup and maintenance instructions.
 - The supplied conversation report has been reconciled with the newer instructions: retain all five discovery steps and export fields; use the circular अर्थ emblem, royal indigo/violet and peach/gold branding, full firm name and phone; keep **Submit only** instead of the report’s older WhatsApp/email/copy/print/reset action list.
 - A single-file browser page cannot safely hold SMTP/Gemini credentials. The frontend stays rooted at `index.html`, with maintainable local assets and a separate secure backend (Apps Script for the selected free plan). Print-friendly browser styling remains, without a Print button.
 - GitHub API check during this update: Pages is configured from `main` at `/`, status `built`, and the latest Pages deployment succeeded. The old duplicate-subfolder issue is already resolved. This confirms deployment status, not a live end-to-end email/Gemini test.
@@ -33,7 +33,7 @@ npm start
 
 Open the forwarded port 3000 / local server. It binds to `0.0.0.0`. Same-origin API requests work in a hosted preview; browser code never points to localhost.
 
-Without credentials, the page explicitly says secure submission is awaiting setup. There is no simulated “email sent” success. `GET /api/health` reports configuration availability, **not** provider connectivity or inbox delivery.
+The checked-in frontend config points to the real Apps Script service, so manual local-preview interactions can generate real questions or send email. Routine tests override it and block external requests. To use only the optional local Node backend, clear `appsScriptUrl` and leave `apiBase` blank; without Node credentials that service reports unavailable. Health endpoints report configuration availability, **not** inbox delivery.
 
 ## Optional Node/SMTP configuration (not needed for the free plan)
 
@@ -42,7 +42,7 @@ Configure these in your hosting provider’s **secret/environment settings**, ne
 | Variable           | Purpose                                                        |
 | ------------------ | -------------------------------------------------------------- |
 | `GEMINI_API_KEY`   | Key for your Google Gemini project                             |
-| `GEMINI_MODEL`     | Available model, defaults to `gemini-2.5-flash`                |
+| `GEMINI_MODEL`     | Available model, defaults to `gemini-3.1-flash-lite`           |
 | `SMTP_HOST`        | Mail server, e.g. `smtp.gmail.com`                             |
 | `SMTP_PORT`        | `465` for implicit TLS or `587` for mandatory STARTTLS         |
 | `SMTP_USER`        | Authenticated sender, preferably `support.arthinfo@gmail.com`  |
@@ -61,7 +61,7 @@ The recipient is fixed in `public/model.js` and enforced by the server. Requests
 
 ### Optional alternative: one Node host for frontend + backend
 
-Deploy this repository to a Node host with HTTPS, outbound Gemini access, outbound SMTP and a **private persistent disk**. Use `npm ci --omit=dev` to build and `npm start` to run. Set the variables above. Leave `public/config.js` with `apiBase: ""`.
+Deploy this repository to a Node host with HTTPS, outbound Gemini access, outbound SMTP and a **private persistent disk**. Use `npm ci --omit=dev` to build and `npm start` to run. Set the variables above. In `public/config.js`, clear `appsScriptUrl` and leave `apiBase: ""`.
 
 `render.yaml` is an optional Render blueprint for a **paid starter service and persistent disk**; it is not a free hosting promise. Review cost, region, current SMTP restrictions and secrets before using it. It serves both frontend and API on the same domain. `TRUST_PROXY_HOPS=1` in that blueprint assumes one trusted proxy; adjust to your actual hosting topology.
 
@@ -73,12 +73,12 @@ Follow [LAUNCH.md](LAUNCH.md), then set `public/config.js` → `appsScriptUrl` t
 
 GitHub Pages can host only the frontend, not SMTP or Gemini secrets. Deploy the Node backend separately, then:
 
-1. Set `window.ARTH_CONFIG.apiBase` in `public/config.js` to the backend’s actual HTTPS origin (no trailing slash).
+1. Clear `window.ARTH_CONFIG.appsScriptUrl`, then set `window.ARTH_CONFIG.apiBase` in `public/config.js` to the backend’s actual HTTPS origin (no trailing slash).
 2. On the backend, set `ALLOWED_ORIGINS=https://shashikant994.github.io`. The project path is **not** part of an origin.
 3. Publish `index.html` and the entire `public/` directory to Pages, preserving their relative layout. Do not publish `.env`, database files, test artifacts or private files.
 4. The frontend stays at `/arth-requirement-portal/`; API calls go to the configured backend. Until that configuration exists, submission remains unavailable with an honest message.
 
-For the optional Node route, same-origin deployment is simpler. There is no hardcoded production backend URL or browser-side key in either route.
+For the optional Node route, same-origin deployment is simpler. The selected Apps Script endpoint is a public URL in configuration, not a secret. Neither route puts an API key in the browser.
 
 ## Privacy and reliability
 
@@ -115,9 +115,9 @@ Coverage includes recipient enforcement, complete transcripts, input and origin 
 
 - [x] Apply the supplied shared-chat report, with newer Submit-only/private-recipient instructions taking precedence.
 - [ ] Approve final wording and branding.
-- [ ] Authorize and deploy the Apps Script Web App as the support account; set Script Properties, then connect its public `/exec` URL. No paid host is required.
+- [x] Authorize and deploy the Apps Script Web App as the support account; set Script Properties, then connect its public `/exec` URL. No paid host is required.
 - [ ] Confirm free-tier model eligibility, keep paid billing disabled, review quotas and Gemini data processing/region/age terms.
-- [ ] Send a test brief with fictional data; verify every field and all Q&A rounds arrive at **support.arthinfo@gmail.com** and no second recipient is used.
-- [ ] Test a real Gemini question round, provider failure, mobile layout and submission retry.
+- [x] Send a fictional test brief: owner confirmed full details, Q&A and JSON attachment in **support.arthinfo@gmail.com**; automated recipient tests enforce no CC/BCC/client copy.
+- [x] Test real Gemini generation in the diagnostic and browser; automated tests cover provider failure, mobile layout and submission retries.
 - [ ] Confirm mailbox access, forwarding, retention and spam settings.
 - [ ] Publish the frontend to the intended URL after the live acceptance test passes.

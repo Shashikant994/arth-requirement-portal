@@ -172,7 +172,8 @@ export function createBackend(s) {
           ),
     );
     if (limit) return limit;
-    const model = s.props.getProperty("GEMINI_MODEL") || "gemini-2.5-flash";
+    const model =
+      s.props.getProperty("GEMINI_MODEL") || "gemini-3.1-flash-lite";
     if (!/^[a-zA-Z0-9.-]+$/.test(model))
       return failure(
         503,

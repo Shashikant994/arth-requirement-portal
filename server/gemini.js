@@ -4,7 +4,7 @@ export async function generateQuestions(
   env = process.env,
   fetchImpl = fetch,
 ) {
-  const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = env.GEMINI_MODEL || "gemini-3.1-flash-lite";
   if (!/^[a-zA-Z0-9.-]+$/.test(model))
     throw new Error("Invalid model configuration");
   const response = await fetchImpl(

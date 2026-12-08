@@ -23,7 +23,7 @@ services:
       - key: ALLOWED_ORIGINS
         value: https://shashikant994.github.io
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.1-flash-lite
       - key: GEMINI_API_KEY
         sync: false
       - key: SMTP_HOST

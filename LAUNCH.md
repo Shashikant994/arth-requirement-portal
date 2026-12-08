@@ -4,7 +4,7 @@
 
 No separate Node server, paid disk, Render subscription, SMTP password or Gmail App Password is needed for this route. Google service quotas apply; this is a small-volume setup, not unlimited hosting. Do not enable Gemini billing for a free-only project. A free model/quota must actually be available in your Google project; otherwise the form continues with standard questions.
 
-The code is ready, but **Google account authorization and deployment must be done by the account owner**. GitHub access does not authorize access to Gmail or Google Cloud. No real delivery is claimed until the test below succeeds.
+**Current deployment:** the owner completed Google authorization, deployed the Web App, and confirmed a real Gemini question round plus a successful test email containing the full brief, Q&A and JSON attachment. The working Script Property is `GEMINI_MODEL=gemini-3.1-flash-lite`. The existing deployment already reads that setting; no code recopy or redeployment is needed for this release. The instructions below remain the setup guide for future deployments. GitHub access alone cannot authorize Gmail/Google Cloud.
 
 ## 1. Open Apps Script in the correct account
 
@@ -21,11 +21,11 @@ The manifest requests permission to send mail, call an external service, and ide
 
 In **Project Settings → Script Properties**, add:
 
-| Property         | Value                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `PORTAL_ENABLED` | `true`                                                                                                                 |
-| `GEMINI_API_KEY` | Your key from a Gemini project with an available free tier; paste it **here only**                                     |
-| `GEMINI_MODEL`   | `gemini-2.5-flash` is the code default; choose a currently available free-tier text model in your project if necessary |
+| Property         | Value                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `PORTAL_ENABLED` | `true`                                                                                                                      |
+| `GEMINI_API_KEY` | Your key from a Gemini project with an available free tier; paste it **here only**                                          |
+| `GEMINI_MODEL`   | `gemini-3.1-flash-lite` is the code default; choose a currently available free-tier text model in your project if necessary |
 
 No Gemini key yet? Leave `GEMINI_API_KEY` absent: email submission still works and standard follow-up questions remain available. To create a key, use [Google AI Studio](https://aistudio.google.com/). Review current availability and terms; do not attach/enable paid billing to satisfy a free-only requirement. The app cannot detect your billing-plan status from the key.
 
@@ -54,7 +54,7 @@ With the endpoint connected in the preview:
 - Confirm receipt to the agent—no real client records or private mailbox screenshots needed.
 - Test the GitHub Pages origin and browser redirect/CORS flow. Apps Script transport uses a simple `text/plain` POST and follows the ContentService redirect; **never change it to `no-cors`**, which cannot confirm success.
 
-The agent will keep PR #1 unmerged until the endpoint and real acceptance test are ready. After the PR is merged, the existing Pages setup publishes `main` at `/`; the original URL is unchanged.
+The endpoint and owner-confirmed acceptance test are ready. After the release PR is merged, the existing Pages setup publishes `main` at `/`; the original URL is unchanged.
 
 When updating Apps Script code later: replace `Code.gs`, save, then **Deploy → Manage deployments → Edit → New version → Deploy**. Keep the same deployment URL when possible. Merely saving editor code does not update the published version.
 
@@ -97,4 +97,4 @@ An optional **owner-only** diagnostic is provided in [`apps-script/Diagnostics.g
 
 It exercises the deployed source’s question-generation logic with fixed predefined test choices and the normal application rate limit. It does not send email. It logs only a safe summary: HTTP code, allowlisted status/category, zero-quota indication, completion status and output-truncation indication. Only on a missing-model (404) response does it make one additional model-list lookup, returning standard Flash text-model names; model visibility is **not** a free-tier eligibility guarantee. It does not test alternative models automatically.
 
-Share only the `ARTH_GEMINI_DIAGNOSTIC` summary, never Script Properties or the API key. Example categories distinguish `GOOGLE_QUOTA_OR_RATE_LIMIT`, `MODEL_NOT_AVAILABLE`, `KEY_OR_PROJECT_ACCESS_DENIED`, `KEY_INVALID_OR_EXPIRED` and `RESPONSE_INCOMPLETE_OR_INVALID`. Any fix should follow the observed result, not speculation. Google’s real error is still unknown until the owner runs the diagnostic.
+Share only the `ARTH_GEMINI_DIAGNOSTIC` summary, never Script Properties or the API key. Example categories distinguish `GOOGLE_QUOTA_OR_RATE_LIMIT`, `MODEL_NOT_AVAILABLE`, `KEY_OR_PROJECT_ACCESS_DENIED`, `KEY_INVALID_OR_EXPIRED` and `RESPONSE_INCOMPLETE_OR_INVALID`. Any fix should follow the observed result, not speculation. For this deployment, the owner’s first diagnostic reported HTTP 404; setting `GEMINI_MODEL=gemini-3.1-flash-lite` produced HTTP 200, valid questions and a successful browser test. Future failures still need their own diagnosis rather than assuming the same cause.
