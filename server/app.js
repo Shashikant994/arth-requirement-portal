@@ -29,7 +29,12 @@ export function createApp({
           scriptSrc: ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           imgSrc: ["'self'", "data:"],
-          connectSrc: ["'self'", ...origins],
+          connectSrc: [
+            "'self'",
+            "https://script.google.com",
+            "https://script.googleusercontent.com",
+            ...origins,
+          ],
           frameAncestors: env.NODE_ENV === "production" ? ["'self'"] : null,
           upgradeInsecureRequests: env.NODE_ENV === "production" ? [] : null,
         },
@@ -88,45 +93,35 @@ export function createApp({
   app.post("/api/questions", limit(10), async (req, res) => {
     const parsed = questionsRequestSchema.safeParse(req.body);
     if (!parsed.success)
-      return res
-        .status(400)
-        .json({
-          error: "Please check the project details and agree to AI processing.",
-        });
+      return res.status(400).json({
+        error: "Please check the project details and agree to AI processing.",
+      });
     if (!generateQuestions)
-      return res
-        .status(503)
-        .json({
-          error:
-            "Personalized questions are not connected yet. Please continue with the standard questions.",
-        });
+      return res.status(503).json({
+        error:
+          "Personalized questions are not connected yet. Please continue with the standard questions.",
+      });
     try {
       res.json(await generateQuestions(parsed.data.context));
     } catch {
-      res
-        .status(502)
-        .json({
-          error:
-            "Gemini is unavailable right now. Your answers are safe; use the standard questions or try again later.",
-        });
+      res.status(502).json({
+        error:
+          "Gemini is unavailable right now. Your answers are safe; use the standard questions or try again later.",
+      });
     }
   });
   app.post("/api/submissions", limit(5), async (req, res) => {
     const parsed = submissionSchema.safeParse(req.body);
     if (!parsed.success)
-      return res
-        .status(400)
-        .json({
-          error:
-            "Please check your contact details, follow-up questions and submission consent. Nothing has been sent.",
-        });
+      return res.status(400).json({
+        error:
+          "Please check your contact details, follow-up questions and submission consent. Nothing has been sent.",
+      });
     if (!emailReady())
-      return res
-        .status(503)
-        .json({
-          error:
-            "The secure email service is not connected yet. Nothing has been sent. Please keep your draft and try again later.",
-        });
+      return res.status(503).json({
+        error:
+          "The secure email service is not connected yet. Nothing has been sent. Please keep your draft and try again later.",
+      });
     const payload = parsed.data;
     const hash = createHash("sha256")
       .update(JSON.stringify(payload))
@@ -134,18 +129,14 @@ export function createApp({
     const existing = store.get(payload.submissionId);
     if (existing) {
       if (existing.hash !== hash)
-        return res
-          .status(409)
-          .json({
-            error: `This reference belongs to an earlier submission. Contact support.arthinfo@gmail.com with ${existing.reference} before changing and resubmitting it.`,
-          });
+        return res.status(409).json({
+          error: `This reference belongs to an earlier submission. Contact support.arthinfo@gmail.com with ${existing.reference} before changing and resubmitting it.`,
+        });
       if (existing.status === "sent")
         return res.json({ reference: existing.reference });
-      return res
-        .status(409)
-        .json({
-          error: `Delivery is still being confirmed. To avoid a duplicate, please wait or contact support.arthinfo@gmail.com with reference ${existing.reference}. Your draft has not been cleared.`,
-        });
+      return res.status(409).json({
+        error: `Delivery is still being confirmed. To avoid a duplicate, please wait or contact support.arthinfo@gmail.com with reference ${existing.reference}. Your draft has not been cleared.`,
+      });
     }
     const reference = "ARTH-" + payload.submissionId.toUpperCase();
     store.reserve(payload.submissionId, hash, reference);
@@ -183,12 +174,10 @@ export function createApp({
         )
       ) {
         store.release(payload.submissionId);
-        return res
-          .status(502)
-          .json({
-            error:
-              "The email provider did not accept your brief. Nothing is confirmed; please try again later.",
-          });
+        return res.status(502).json({
+          error:
+            "The email provider did not accept your brief. Nothing is confirmed; please try again later.",
+        });
       }
       store.sent(payload.submissionId);
       res.json({ reference });
@@ -199,19 +188,15 @@ export function createApp({
         (Number(error.responseCode) >= 400 && Number(error.responseCode) <= 599)
       ) {
         store.release(payload.submissionId);
-        return res
-          .status(502)
-          .json({
-            error:
-              "We couldn’t send your brief. Please try again later; your draft has not been cleared.",
-          });
+        return res.status(502).json({
+          error:
+            "We couldn’t send your brief. Please try again later; your draft has not been cleared.",
+        });
       }
       store.uncertain(payload.submissionId);
-      return res
-        .status(502)
-        .json({
-          error: `We couldn’t confirm email delivery. Please contact support.arthinfo@gmail.com with reference ${reference} before submitting again. Your draft is still here.`,
-        });
+      return res.status(502).json({
+        error: `We couldn’t confirm email delivery. Please contact support.arthinfo@gmail.com with reference ${reference} before submitting again. Your draft is still here.`,
+      });
     }
   });
   app.use("/api", (req, res) => res.status(404).json({ error: "Not found." }));

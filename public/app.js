@@ -10,7 +10,8 @@ const $ = (id) => document.getElementById(id);
 import { loadDraft, saveDraft, clearDraft } from "./draft.js";
 const session = () => window.sessionStorage;
 const device = () => window.localStorage;
-const apiBase = (window.ARTH_CONFIG?.apiBase || "").replace(/\/$/, "");
+import { createApi } from "./api.js";
+const api = createApi(window.ARTH_CONFIG || {});
 let state = {
   data: structuredClone(defaults),
   step: 1,
@@ -307,28 +308,6 @@ function goToStep(step, focus = true) {
       .scrollIntoView({ behavior: "instant", block: "start" });
   }
 }
-async function api(path, body) {
-  const res = await fetch(apiBase + "/api/" + path, {
-    method: body ? "POST" : "GET",
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(body ? 45000 : 8000),
-    credentials: "omit",
-  });
-  let result;
-  try {
-    result = await res.json();
-  } catch {
-    throw new Error(
-      "The secure service is not connected yet. Your draft is still here; please try again later.",
-    );
-  }
-  if (!res.ok)
-    throw new Error(
-      result.error || "We couldn’t complete that request. Please try again.",
-    );
-  return result;
-}
 function setBusy(value) {
   busy = value;
   document
@@ -517,6 +496,8 @@ goToStep(state.step, false);
     $("serviceNotice").textContent =
       "You can prepare your brief here. Secure submission is awaiting setup — nothing will be sent until the email service is connected.";
   }
+  $("freeAiPrivacy").hidden = services.privacyMode !== "choices-only";
+  $("generalAiPrivacy").hidden = services.privacyMode === "choices-only";
   if (!services.ai)
     $("aiStatus").textContent =
       "Personalized AI questions are currently unavailable. The standard questions below will still help us understand your project.";

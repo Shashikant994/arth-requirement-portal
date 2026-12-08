@@ -1,66 +1,90 @@
-# Portal ko live karne ke remaining steps
+# Free launch — Arth Info Solutions
 
-Code aur automated tests ready hain. **GitHub Pages akela Gemini ya email backend nahi chala sakta.** Real submission ke liye Node hosting + private secrets chahiye. Existing Pages site ko tab tak replace na karein jab tak backend ka real test pass na ho.
+**Selected setup: GitHub Pages + Google Apps Script + optional Gemini free tier.**
 
-## 1. Hosting approve karein
+No separate Node server, paid disk, Render subscription, SMTP password or Gmail App Password is needed for this route. Google service quotas apply; this is a small-volume setup, not unlimited hosting. Do not enable Gemini billing for a free-only project. A free model/quota must actually be available in your Google project; otherwise the form continues with standard questions.
 
-Recommended configuration: one Node service + private persistent disk. `render.yaml` provides an optional **paid** Render Starter service/disk configuration. Render par signup, billing approval aur dashboard access account owner ko karna hoga; repository access se hosting account access nahi milta. Current pricing aur outbound SMTP restrictions confirm karein; koi paid resource automatically create nahi kiya gaya hai.
+The code is ready, but **Google account authorization and deployment must be done by the account owner**. GitHub access does not authorize access to Gmail or Google Cloud. No real delivery is claimed until the test below succeeds.
 
-Agar aapke paas pehle se HTTPS Node hosting/VPS hai, woh bhi use kar sakte hain. Usmein Node 22.13+, persistent writable disk aur outbound SMTP/Gemini access chahiye. Free ephemeral hosting ko is SQLite-based setup ke liye equivalent mat samjhein: restart par duplicate-send protection ka data kho sakta hai.
+## 1. Open Apps Script in the correct account
 
-## 2. Render use kar rahe hon to
+1. Sign in to **support.arthinfo@gmail.com**.
+2. Open [Google Apps Script](https://script.google.com/) and create a **New project**.
+3. Name it **Arth Requirement Portal**.
+4. Open this repository’s [`apps-script/Code.gs`](apps-script/Code.gs), choose **Raw**, then copy the **entire** file. It is a generated single-file bundle; do not paste `backend.js` instead.
+5. Replace the default editor `Code.gs` content with that code and save.
+6. In **Project Settings**, enable **Show appsscript.json manifest file in editor**. Replace its content with [`apps-script/appsscript.json`](apps-script/appsscript.json), then save.
 
-Dashboard mein **New → Web Service**, GitHub repository `Shashikant994/arth-requirement-portal` connect karein aur initially branch **`arena/74afe861-arth-requirement-portal`** select karein. `main` par abhi purana portal hai.
+The manifest requests permission to send mail, call an external service, and identify the deploying owner. It does **not** request permission to read the inbox or read/write Drive/Sheets. Review the code/permissions before authorizing; do not approve unrelated scopes. The backend checks that the effective owner is the support Gmail address.
 
-| Setting | Value |
-| --- | --- |
-| Runtime | Node |
-| Build command | `npm ci --omit=dev` |
-| Start command | `npm start` |
-| Health check path | `/api/health` |
-| Instance | A plan supporting persistent disks and outbound SMTP; review price first |
-| Private persistent disk mount | `/var/data` |
+## 2. Add private settings
 
-Environment settings (non-secret):
+In **Project Settings → Script Properties**, add:
 
-```text
-NODE_VERSION=22.22.3
-NODE_ENV=production
-TRUST_PROXY_HOPS=1
-DATA_PATH=/var/data/submissions.sqlite
-ALLOWED_ORIGINS=https://shashikant994.github.io
-GEMINI_MODEL=gemini-2.5-flash
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_USER=support.arthinfo@gmail.com
-SMTP_FROM=support.arthinfo@gmail.com
+| Property         | Value                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `PORTAL_ENABLED` | `true`                                                                                                                 |
+| `GEMINI_API_KEY` | Your key from a Gemini project with an available free tier; paste it **here only**                                     |
+| `GEMINI_MODEL`   | `gemini-2.5-flash` is the code default; choose a currently available free-tier text model in your project if necessary |
+
+No Gemini key yet? Leave `GEMINI_API_KEY` absent: email submission still works and standard follow-up questions remain available. To create a key, use [Google AI Studio](https://aistudio.google.com/). Review current availability and terms; do not attach/enable paid billing to satisfy a free-only requirement. The app cannot detect your billing-plan status from the key.
+
+**Never put a key in this chat, Git, Code.gs, frontend config, or a public screenshot.** Only Script Properties should contain the Gemini key. Do not share the Apps Script project/editor with clients. Only the Web App endpoint needs anonymous access.
+
+Select **authorizePortal** from the editor function menu and click **Run**. Review and authorize the requested permissions under the support account. This function checks owner access and email allowance; it does not send a test email or call Gemini.
+
+## 3. Deploy the Web App
+
+1. Click **Deploy → New deployment**.
+2. Select type **Web app**.
+3. Set **Execute as: Me** (support.arthinfo@gmail.com).
+4. Set **Who has access: Anyone** (anonymous access). If account/organization policy prevents this, stop and tell the agent; do not publish a login-only endpoint as a working public service.
+5. Deploy and copy the **Web app URL ending in `/exec`**, not the editor URL, a `/dev` test URL, or the one-time `script.googleusercontent.com` redirect URL.
+6. Open that URL with `?action=health` appended. It should return JSON containing `"ok":true,"submissions":true`. `"ai":true` additionally means the key is configured—not that a real AI request has been tested.
+
+**Send the agent only the public `/exec` URL. Do not send credentials.** The agent can then put it in `public/config.js` as `appsScriptUrl`, run checks and prepare publication. The URL is a public endpoint, not an API secret.
+
+## 4. Test before the release PR is merged
+
+With the endpoint connected in the preview:
+
+- Fill a fictional client brief. Generate optional questions and answer them.
+- Review and click Submit once. Check **support.arthinfo@gmail.com**, including spam.
+- Confirm that the readable email and JSON attachment contain all fields and all question rounds/answers. No client copy, CC or BCC should be present.
+- Confirm receipt to the agent—no real client records or private mailbox screenshots needed.
+- Test the GitHub Pages origin and browser redirect/CORS flow. Apps Script transport uses a simple `text/plain` POST and follows the ContentService redirect; **never change it to `no-cors`**, which cannot confirm success.
+
+The agent will keep PR #1 unmerged until the endpoint and real acceptance test are ready. After the PR is merged, the existing Pages setup publishes `main` at `/`; the original URL is unchanged.
+
+When updating Apps Script code later: replace `Code.gs`, save, then **Deploy → Manage deployments → Edit → New version → Deploy**. Keep the same deployment URL when possible. Merely saving editor code does not update the published version.
+
+## Limits and privacy
+
+- **Application caps:** 20 email attempts and 40 Gemini attempts per rolling 24-hour window across all visitors, plus 8 new operations per minute. Google’s own quotas can be lower or shared with other scripts. Failed attempts may consume allowance; do not clear counters to bypass it.
+- The entire brief is processed transiently by Google Apps Script/MailApp for email delivery. The **sole email recipient** is the support inbox. No Sheet, Drive document, public submission list or raw-data database is created.
+- **Gemini free mode sends only predefined selections:** business category, selected feature chips, integration chips and export yes/no. Free-text notes, business/contact names, phone, email and follow-up answers are excluded before the browser request and again by server validation/allowlisting.
+- Google’s unpaid Gemini services may use prompts/responses for product improvement and human review. This is explained before AI consent. AI is optional; use standard questions for confidential projects. Review age, regional eligibility and API-client distribution restrictions in Google’s terms before offering AI to clients outside the intended adult business audience. For example, the fetched terms require paid services for API clients made available to users in the EEA, Switzerland or UK; do not enable free AI for those audiences.
+- Script Properties retain only delivery UUID, hash, reference, status and time for up to 30 days (cleaned on subsequent submission, at most daily), plus private configuration and aggregate usage counters. They do not contain the brief. LockService makes reservation atomic; duplicate clicks and retry requests cannot automatically send twice.
+- Delivery timeout/ambiguous MailApp failure leaves the reference reserved. Check the support mailbox/provider before changing an `ARTH_SUB_…` status to `sent` or deleting a confirmed unsent reservation. Do not start a fresh submission to work around an uncertain result.
+- A public Apps Script endpoint does **not** expose trusted client IP/Origin headers to this handler. Global limits and honeypot checks are baseline protection, **not** authentication or robust bot defense. Abuse can exhaust the free allowance. Set `PORTAL_ENABLED=false` to pause; use a stronger edge/CAPTCHA-backed architecture for high-volume or targeted-abuse deployments.
+- Requests are limited to 120 KiB (UTF-8) to leave headroom under email limits. A too-large brief is rejected without clearing the draft.
+- A successful MailApp call means the mail service accepted the request, not guaranteed inbox arrival. Google authorization, public access, CORS, quotas and real delivery are still deployment acceptance checks.
+
+## Official references
+
+- [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas): consumer accounts currently list 100 email recipients/day, 500 KB total Script Properties and 6 minutes per execution; Google can change these limits. The application intentionally uses lower limits.
+- [Web App deployment and permissions](https://developers.google.com/apps-script/guides/web).
+- [ContentService redirects](https://developers.google.com/apps-script/guides/content).
+- [Gemini pricing/free-tier eligibility](https://ai.google.dev/gemini-api/docs/pricing).
+- [Gemini API data-use, age and regional terms](https://ai.google.dev/gemini-api/terms).
+
+## Developer maintenance
+
+```sh
+npm ci
+npm run build:apps-script
+npm test
+npm run test:ui
 ```
 
-`TRUST_PROXY_HOPS=1` assumes one trusted reverse proxy; confirm the actual host topology.
-
-Add these **directly to the hosting secret/environment settings**, not to chat or Git:
-
-- `GEMINI_API_KEY`: apne Google Gemini project ki API key. Model access, billing/quota limits aur data-use terms review karein.
-- `SMTP_PASS`: support Gmail account ka **App Password** (normal account password nahi). Two-step verification aur account policy ke according App Password availability check karein. Agar App Password available nahi hai, supported authenticated SMTP provider use karein aur `SMTP_*` settings uske according set karein.
-
-Email recipient server par fixed hai: **support.arthinfo@gmail.com**. No CC/BCC or client copy. Provider aur Gemini processing ko “no third party sees any data” nahi kehna chahiye.
-
-## 3. Deploy aur real acceptance test
-
-1. Service deploy hone dein. Uska public **HTTPS base URL** note karein. URL share kar sakte hain; **secrets share nahi karne hain**.
-2. `/api/health` par `submissions: true` aur `ai: true` dikhna chahiye. Yeh configuration flags hain, actual delivery proof nahi.
-3. Isi hosted portal par fictional test business fill karein, AI consent dein aur personalized question generate karein.
-4. Follow-up answers fill karke Submit karein. Support inbox mein text brief + JSON attachment, all fields aur all Q&A rounds verify karein. Spam folder bhi check karein. On-screen acceptance SMTP-provider acceptance hai, guaranteed inbox arrival nahi.
-5. Public URL aur successful inbox receipt ka confirmation dein. No keys, passwords, real client records or private mailbox screenshots needed.
-
-## 4. Original GitHub Pages link connect karna
-
-Backend URL milne ke baad agent:
-
-- `public/config.js` ka `apiBase` actual HTTPS backend origin par set karega.
-- Automated checks re-run karega aur release PR update karega.
-- Real acceptance test pass hone ke baad PR merge/publish karega; Pages `main` at `/` already configured hai.
-
-Current branch par endpoint ka placeholder guess karke publish nahi karna chahiye. `.env`, `.data`, secrets aur test artifacts Git mein ignored hain. API recipient change karne ki client ko permission nahi hai.
-
-Agar same hosted URL ko primary portal banana ho, `apiBase: ""` leave karein. Existing GitHub Pages link ko maintain karna ho to us frontend ko actual backend origin ki zaroorat hai.
+`Code.gs` is a checked-in deployable artifact built from `apps-script/backend.js`, the shared validation schemas, shared Gemini request builder and model helpers. Do not hand-edit it. CI rebuilds it and rejects drift. Zod’s MIT license is included alongside the generated file. The original Node/SMTP implementation remains available for local preview or an optional future host, but is **not required** for this free deployment.

@@ -352,3 +352,120 @@ test("all report export fields and selections reach the submission payload", asy
   expect(payload.data.integrations).toContain("Tally / Accounting Export");
   expect(payload.data.modules).toContain("Export & Carton Packing Suite");
 });
+test("free Apps Script transport shows the privacy notice, sends choices only and submits all answers", async ({
+  page,
+}) => {
+  const script = "https://script.google.com/macros/s/test-deployment/exec";
+  let questionsPayload, submission;
+  await page.route("**/public/config.js", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `window.ARTH_CONFIG={appsScriptUrl:'${script}'};`,
+    }),
+  );
+  await page.route(script + "*", async (r) => {
+    const req = r.request();
+    let data;
+    if (req.method() === "GET")
+      data = {
+        ok: true,
+        submissions: true,
+        ai: true,
+        privacyMode: "choices-only",
+      };
+    else {
+      expect(req.headers()["content-type"]).toContain("text/plain");
+      const body = req.postDataJSON();
+      if (body.action === "questions") {
+        questionsPayload = body.payload;
+        data = {
+          ok: true,
+          questions: [
+            {
+              question: "Which export documents should be prepared together?",
+              options: ["Invoice and packing list"],
+            },
+          ],
+        };
+      } else {
+        submission = body.payload;
+        data = { ok: true, reference: "ARTH-FREE-TEST" };
+      }
+    }
+    await r.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: data,
+    });
+  });
+  await page.goto("/");
+  await profile(page);
+  await page
+    .locator("#businessSummary")
+    .fill("Confidential custom workflow notes");
+  await page.locator('[data-step="3"]').click();
+  await expect(page.locator("#freeAiPrivacy")).toBeVisible();
+  await expect(page.locator("#freeAiPrivacy")).toContainText("human review");
+  await page.locator("#aiConsent").check();
+  await page.locator("#generateQuestionsBtn").click();
+  await expect(page.locator("#crossQuestionsList")).toContainText(
+    "export documents",
+  );
+  expect(Object.keys(questionsPayload.context)).toEqual([
+    "domain",
+    "modules",
+    "exportEnabled",
+    "integrations",
+  ]);
+  await page
+    .locator("#crossQuestionsList textarea")
+    .fill("Invoice and buyer-specific packing list.");
+  await page.locator('[data-step="5"]').click();
+  await page.locator("#submitConsent").check();
+  await page.locator("#nextBtn").click();
+  await expect(page.locator("#successPanel")).toBeVisible();
+  expect(submission.data.businessSummary).toBe(
+    "Confidential custom workflow notes",
+  );
+  expect(submission.batches.at(-1).questions[0].answer).toContain(
+    "buyer-specific",
+  );
+});
+test("free backend error envelope preserves draft even when HTTP response is 200", async ({
+  page,
+}) => {
+  const script = "https://script.google.com/macros/s/test-error/exec";
+  await page.route("**/public/config.js", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `window.ARTH_CONFIG={appsScriptUrl:'${script}'};`,
+    }),
+  );
+  await page.route(script + "*", (r) =>
+    r.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json:
+        r.request().method() === "GET"
+          ? {
+              ok: true,
+              submissions: true,
+              ai: false,
+              privacyMode: "choices-only",
+            }
+          : {
+              ok: false,
+              status: 429,
+              error: "Today’s sending limit has been reached.",
+            },
+    }),
+  );
+  await page.goto("/");
+  await profile(page);
+  await review(page);
+  await page.locator("#submitConsent").check();
+  await page.locator("#nextBtn").click();
+  await expect(page.locator("#actionToast")).toContainText("sending limit");
+  await expect(page.locator("#successPanel")).toBeHidden();
+  expect(
+    await page.evaluate(() => !!sessionStorage.getItem("arth_brief_v2")),
+  ).toBe(true);
+});

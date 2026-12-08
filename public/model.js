@@ -195,3 +195,37 @@ export function briefText(data, batches) {
     )
     .join("\n");
 }
+
+// Unpaid Gemini receives predefined choices only, never client-written project text.
+export function freeAiContext(data) {
+  const allowedModules = new Set([
+    "GST Billing & POS",
+    "Double-Entry Accounting & Ledger",
+    "Inventory, Batch & Warehouse",
+    "Production / BOM / Job Work",
+    "Purchase, Vendor & Order CRM",
+    "Export & Carton Packing Suite",
+    "HR, Attendance & Payroll",
+    "Role-Based Approvals & Reports",
+    "Student, Fees & Parent Portal",
+    "Website / Customer Portal",
+    "Bookings & Service Management",
+    "Mobile App & Customer Accounts",
+  ]);
+  const allowedIntegrations = new Set([
+    "WhatsApp Alerts / PDF Sharing",
+    "Payment Gateway / UPI QR",
+    "Thermal / Laser / Barcode Printers",
+    "Email / SMS / PDF Reports",
+    "Tally / Accounting Export",
+    "Biometric / Scanner / Scale",
+  ]);
+  return {
+    domain: data.domain,
+    modules: (data.modules || []).filter((value) => allowedModules.has(value)),
+    exportEnabled: !!data.exportEnabled,
+    integrations: (data.integrations || []).filter((value) =>
+      allowedIntegrations.has(value),
+    ),
+  };
+}

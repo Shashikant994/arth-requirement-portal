@@ -1,3 +1,4 @@
-// Public URL only. Never put credentials here.
-// Same-origin Node hosting: leave blank. GitHub Pages: set your HTTPS backend origin.
-window.ARTH_CONFIG = { apiBase: "" };
+// Public URLs only. NEVER put Gemini keys, passwords or private tokens here.
+// Free production backend: paste the Google Apps Script Web App /exec URL below.
+// Blank appsScriptUrl falls back to the Node API (for local preview / optional hosting).
+window.ARTH_CONFIG = { appsScriptUrl: "", apiBase: "" };

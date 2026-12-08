@@ -81,3 +81,16 @@ export const questionsRequestSchema = z
 export const questionsResponseSchema = z
   .object({ questions: z.array(questionSchema).min(1).max(5) })
   .strict();
+export const freeQuestionsRequestSchema = z
+  .object({
+    context: contextSchema
+      .pick({
+        domain: true,
+        modules: true,
+        exportEnabled: true,
+        integrations: true,
+      })
+      .strict(),
+    consent: z.literal(true),
+  })
+  .strict();
