@@ -88,3 +88,13 @@ npm run test:ui
 ```
 
 `Code.gs` is a checked-in deployable artifact built from `apps-script/backend.js`, the shared validation schemas, shared Gemini request builder and model helpers. Do not hand-edit it. CI rebuilds it and rejects drift. Zod’s MIT license is included alongside the generated file. The original Node/SMTP implementation remains available for local preview or an optional future host, but is **not required** for this free deployment.
+
+## If the connected portal says “Gemini is unavailable”
+
+Do not assume that the key is invalid, enable billing, or keep retrying. The production endpoint intentionally hides raw Google errors because they can include sensitive details.
+
+An optional **owner-only** diagnostic is provided in [`apps-script/Diagnostics.gs`](apps-script/Diagnostics.gs). In the Apps Script editor, add a separate **Script** file named `Diagnostics`, paste that whole file, save, select **diagnoseGemini**, and run it **once**. The existing `Code.gs` and deployed Web App stay unchanged; no redeployment is needed for this editor-only check.
+
+It exercises the deployed source’s question-generation logic with fixed predefined test choices and the normal application rate limit. It does not send email. It logs only a safe summary: HTTP code, allowlisted status/category, zero-quota indication, completion status and output-truncation indication. Only on a missing-model (404) response does it make one additional model-list lookup, returning standard Flash text-model names; model visibility is **not** a free-tier eligibility guarantee. It does not test alternative models automatically.
+
+Share only the `ARTH_GEMINI_DIAGNOSTIC` summary, never Script Properties or the API key. Example categories distinguish `GOOGLE_QUOTA_OR_RATE_LIMIT`, `MODEL_NOT_AVAILABLE`, `KEY_OR_PROJECT_ACCESS_DENIED`, `KEY_INVALID_OR_EXPIRED` and `RESPONSE_INCOMPLETE_OR_INVALID`. Any fix should follow the observed result, not speculation. Google’s real error is still unknown until the owner runs the diagnostic.
