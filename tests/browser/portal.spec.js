@@ -485,3 +485,31 @@ test("free backend error envelope preserves draft even when HTTP response is 200
     await page.evaluate(() => !!sessionStorage.getItem("arth_brief_v2")),
   ).toBe(true);
 });
+test("browser icon declarations load local SVG, ICO, PNG and Apple assets", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((elements) =>
+      elements.map((el) => ({ href: el.href, type: el.type })),
+    );
+  expect(icons).toHaveLength(4);
+  for (const icon of icons) {
+    const response = await page.request.get(icon.href);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("image/");
+  }
+  const svg = icons.find((icon) => icon.type === "image/svg+xml");
+  const dimensions = await page.evaluate(
+    (src) =>
+      new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve([image.naturalWidth, image.naturalHeight]);
+        image.onerror = () => reject(new Error("Favicon cannot render"));
+        image.src = src;
+      }),
+    svg.href,
+  );
+  expect(dimensions).toEqual([64, 64]);
+});

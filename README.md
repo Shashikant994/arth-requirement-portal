@@ -121,3 +121,7 @@ Coverage includes recipient enforcement, complete transcripts, input and origin 
 - [x] Test real Gemini generation in the diagnostic and browser; automated tests cover provider failure, mobile layout and submission retries.
 - [ ] Confirm mailbox access, forwarding, retention and spam settings.
 - [ ] Publish the frontend to the intended URL after the live acceptance test passes.
+
+## Browser tab icon
+
+`index.html` links the circular अर्थ favicon using project-relative paths, so it works both at the GitHub Pages project URL and in preview. SVG uses shaped glyph outlines (no external font dependency), with multi-size ICO/PNG fallbacks and a 180px Apple touch icon. Assets live in `public/icons/`. To regenerate them, use `scripts/generate-favicons.py`; its optional Python tooling is documented in the script and is not needed to run or deploy the portal. The glyphs derive from the already included Noto Sans Devanagari font under `public/fonts/OFL.txt`. Bump the icon query version if replacing these assets later, because browsers cache favicons aggressively.
