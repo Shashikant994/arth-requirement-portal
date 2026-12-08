@@ -10,6 +10,9 @@ The free backend applies global caps of 20 email attempts and 40 AI attempts per
 
 ## Current status
 
+- The owner has supplied a deployed public Apps Script `/exec` URL, now connected in `public/config.js`. An anonymous health request returned `ok: true`, `submissions: true`, `ai: true`, and `privacyMode: "choices-only"`. This confirms public configuration availability, **not** actual AI generation or inbox receipt; the release PR remains draft until those are verified.
+- Routine browser tests override production configuration and block outgoing Apps Script requests, including in new tabs. CI cannot send real emails or consume the owner’s Gemini quota.
+
 - The redesigned frontend, free Apps Script backend and optional Node backend are implemented.
 - The app is deliberately usable without credentials for drafting, but **does not claim to send emails or generate AI questions when services are unconfigured**.
 - Real Gemini calls and real email delivery still require configuration and an end-to-end deployment test. Automated tests use stubbed providers, not real client data.

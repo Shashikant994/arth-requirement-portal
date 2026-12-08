@@ -1,4 +1,20 @@
 import { test, expect } from "@playwright/test";
+
+// The production endpoint is configured now. Routine CI must NEVER call it or
+// consume the owner's Gemini/email quota. Context routes cover newly opened tabs;
+// tests for Apps Script install their own explicit, mocked page routes below.
+test.beforeEach(async ({ context }) => {
+  await context.route("**/public/config.js", (route) =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: 'window.ARTH_CONFIG = { appsScriptUrl: "", apiBase: "" };',
+    }),
+  );
+  await context.route(
+    /^https:\/\/(script\.google\.com|script\.googleusercontent\.com)\//,
+    (route) => route.abort("blockedbyclient"),
+  );
+});
 async function profile(page) {
   await page.locator("#orgName").fill("Sunrise Enterprises");
   await page.locator("#contactPerson").fill("Priya Sharma");
