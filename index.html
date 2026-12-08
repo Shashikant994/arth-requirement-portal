@@ -1,1213 +1,732 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arth Info Solutions — Client Requirement Discovery Portal</title>
-  <style>
-    :root {
-      --bg-deep: #1e0b45;
-      --bg-indigo: #2e1065;
-      --bg-violet: #4318a8;
-      --accent-gold: #e5a97e;
-      --accent-gold-bright: #f3c69f;
-      --surface: #ffffff;
-      --surface-soft: #faf7ff;
-      --surface-tint: #f3ecff;
-      --text-main: #1b1130;
-      --text-muted: #5a4b78;
-      --border: #dfd3f5;
-      --danger: #b91c1c;
-      --success: #0f766e;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
-      background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-indigo) 260px, var(--surface-soft) 260px, var(--surface-soft) 100%);
-      color: var(--text-main);
-      line-height: 1.55;
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    header {
-      padding: 22px 0 34px;
-      color: #ffffff;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid rgba(229, 169, 126, 0.28);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .arth-badge {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, #5b21b6, #2e1065 72%);
-      border: 2px solid var(--accent-gold);
-      box-shadow: inset 0 0 0 2px rgba(243, 198, 159, 0.35), 0 8px 20px rgba(0, 0, 0, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 19px;
-      flex-shrink: 0;
-    }
-
-    .arth-badge.sm {
-      width: 40px;
-      height: 40px;
-      font-size: 14px;
-    }
-
-    .brand-title {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-
-    .brand-sub {
-      font-size: 13px;
-      color: var(--accent-gold-bright);
-    }
-
-    .contact-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    .contact-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(229, 169, 126, 0.35);
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      text-decoration: none;
-    }
-
-    .hero {
-      padding-top: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-    }
-
-    .hero h1 {
-      font-size: clamp(24px, 4vw, 34px);
-      line-height: 1.2;
-      margin-bottom: 8px;
-    }
-
-    .hero p {
-      color: #e9ddff;
-      max-width: 680px;
-      font-size: 15px;
-    }
-
-    .save-status {
-      font-size: 12px;
-      color: var(--accent-gold-bright);
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid rgba(229, 169, 126, 0.35);
-      padding: 8px 14px;
-      border-radius: 8px;
-    }
-
-    .main-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 18px 45px rgba(30, 11, 69, 0.12);
-      overflow: hidden;
-      margin-bottom: 36px;
-    }
-
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      background: var(--surface-tint);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .step-btn {
-      border: none;
-      background: transparent;
-      padding: 14px 10px;
-      cursor: pointer;
-      text-align: left;
-      border-right: 1px solid var(--border);
-      transition: background 0.2s ease;
-    }
-
-    .step-btn:last-child {
-      border-right: none;
-    }
-
-    .step-btn.active {
-      background: var(--bg-indigo);
-      color: #ffffff;
-    }
-
-    .step-num {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--accent-gold);
-    }
-
-    .step-btn:not(.active) .step-num {
-      color: var(--bg-violet);
-    }
-
-    .step-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .panel {
-      display: none;
-      padding: 28px;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    .section-heading {
-      font-size: 20px;
-      color: var(--bg-indigo);
-      margin-bottom: 6px;
-    }
-
-    .section-desc {
-      color: var(--text-muted);
-      font-size: 14px;
-      margin-bottom: 22px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-
-    .field {
-      margin-bottom: 16px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
-    .req {
-      color: var(--danger);
-    }
-
-    input[type="text"],
-    input[type="email"],
-    input[type="tel"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid #cbbbe9;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--text-main);
-      background: #ffffff;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--bg-violet);
-      box-shadow: 0 0 0 3px rgba(91, 33, 182, 0.14);
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-    }
-
-    .error-text {
-      color: var(--danger);
-      font-size: 12px;
-      margin-top: 5px;
-      min-height: 16px;
-    }
-
-    .chip-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .chip-card {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      border-radius: 10px;
-      padding: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .chip-card input {
-      margin-top: 2px;
-      accent-color: var(--bg-indigo);
-    }
-
-    .export-box {
-      background: var(--surface-soft);
-      border: 1.5px solid var(--accent-gold);
-      border-radius: 14px;
-      padding: 20px;
-      margin: 22px 0;
-    }
-
-    .export-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--bg-indigo);
-      margin-bottom: 6px;
-    }
-
-    .qa-card {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .qa-question {
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--bg-indigo);
-      margin-bottom: 10px;
-    }
-
-    .quick-opts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .opt-pill {
-      border: 1px solid #b9a4e3;
-      background: #ffffff;
-      color: var(--bg-indigo);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .opt-pill.selected {
-      background: var(--bg-indigo);
-      color: #ffffff;
-      border-color: var(--bg-indigo);
-    }
-
-    .brief-paper {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      background: #ffffff;
-      margin-bottom: 20px;
-    }
-
-    .brief-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 2px solid var(--accent-gold);
-    }
-
-    .brief-pre {
-      white-space: pre-wrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      background: var(--surface-soft);
-      padding: 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-    }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
-    }
-
-    .nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 28px;
-      background: var(--surface-soft);
-      border-top: 1px solid var(--border);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--bg-indigo);
-      color: #ffffff;
-      border: 1px solid var(--accent-gold);
-    }
-
-    .btn-primary:hover {
-      background: var(--bg-violet);
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: var(--bg-indigo);
-      border: 1px solid #cbbbe9;
-    }
-
-    .btn-gold {
-      background: var(--accent-gold);
-      color: #1e0b45;
-    }
-
-    .btn-danger-outline {
-      background: #ffffff;
-      color: var(--danger);
-      border: 1px solid #fca5a5;
-    }
-
-    .toast {
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--success);
-      min-height: 20px;
-    }
-
-    footer {
-      background: var(--bg-deep);
-      color: #e9ddff;
-      padding: 24px 0;
-      border-top: 2px solid var(--accent-gold);
-      font-size: 13px;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-
-    @media (max-width: 768px) {
-      .stepper {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-      .panel {
-        padding: 20px;
-      }
-    }
-
-    @media print {
-      body {
-        background: #ffffff;
-      }
-      header, .stepper, .nav-bar, .actions-row, footer, .save-status {
-        display: none !important;
-      }
-      .main-card {
-        box-shadow: none;
-        border: none;
-      }
-      .panel {
-        display: block !important;
-        padding: 0;
-      }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="container">
-      <div class="topbar">
-        <div class="brand">
-          <div class="arth-badge" aria-label="Arth Logo">अर्थ</div>
-          <div>
-            <div class="brand-title">Arth Info Solutions</div>
-            <div class="brand-sub">Client Requirement Discovery Portal</div>
-          </div>
-        </div>
-        <div class="contact-strip">
-          <a class="contact-pill" href="https://wa.me/919839700750" target="_blank" rel="noopener">WhatsApp: +91 98397 00750</a>
-          <a class="contact-pill" href="mailto:tiwarishashikant994@gmail.com">tiwarishashikant994@gmail.com</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arth Info Solutions — Client Requirement Discovery Portal</title>
+    <meta
+      name="description"
+      content="Tell Arth Info Solutions about your business. A thoughtful, guided brief for software built around the way you work."
+    />
+    <meta name="theme-color" content="#2E1065" />
+    <link rel="stylesheet" href="./public/styles.css" />
+    <script src="./public/config.js" defer></script>
+    <script type="module" src="./public/app.js"></script>
+  </head>
+  <body>
+    <noscript
+      ><p class="service-notice">
+        Please enable JavaScript to fill and submit your project brief. For
+        help, email support.arthinfo@gmail.com.
+      </p></noscript
+    >
+    <a class="skip-link" href="#discovery">Skip to your project brief</a>
+    <header class="site-header">
+      <div class="container topbar">
+        <a class="brand" href="./" aria-label="Arth Info Solutions home">
+          <span class="arth-badge" lang="hi" aria-hidden="true">अर्थ</span>
+          <span
+            ><span class="brand-title">Arth Info Solutions</span
+            ><span class="brand-sub">SOFTWARE WITH UNDERSTANDING</span></span
+          >
+        </a>
+        <div class="header-right">
+          <a class="header-phone" href="tel:+919839700750">+91 98397 00750</a
+          ><a class="contact-link" href="mailto:support.arthinfo@gmail.com"
+            >Let’s talk <span aria-hidden="true">↗</span></a
+          >
         </div>
       </div>
-
-      <div class="hero">
-        <div>
-          <h1>Share Your Exact Software &amp; ERP Requirements</h1>
-          <p>Structured discovery for custom software, ERP, billing, school/business systems, and India-to-global export operations.</p>
-        </div>
-        <div class="save-status" id="saveStatus">Draft auto-saved locally</div>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="main-card">
-      <nav class="stepper" aria-label="Discovery Steps">
-        <button type="button" class="step-btn active" data-step="1">
-          <span class="step-num">Step 1</span>
-          <span class="step-label">Business &amp; Scale</span>
-        </button>
-        <button type="button" class="step-btn" data-step="2">
-          <span class="step-num">Step 2</span>
-          <span class="step-label">Modules &amp; Export</span>
-        </button>
-        <button type="button" class="step-btn" data-step="3">
-          <span class="step-num">Step 3</span>
-          <span class="step-label">Cross-Questions</span>
-        </button>
-        <button type="button" class="step-btn" data-step="4">
-          <span class="step-num">Step 4</span>
-          <span class="step-label">Tech &amp; Timeline</span>
-        </button>
-        <button type="button" class="step-btn" data-step="5">
-          <span class="step-num">Step 5</span>
-          <span class="step-label">Requirement Brief</span>
-        </button>
-      </nav>
-
-      <!-- STEP 1 -->
-      <section class="panel active" data-panel="1">
-        <h2 class="section-heading">1. Business Profile &amp; Scale</h2>
-        <p class="section-desc">Tell us about your organization, primary domain, and operational scale.</p>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="orgName">Organization / Business Name <span class="req">*</span></label>
-            <input type="text" id="orgName" placeholder="e.g., Apex Exports &amp; Manufacturing Pvt. Ltd." />
-            <div class="error-text" id="errOrgName"></div>
-          </div>
-          <div class="field">
-            <label for="contactPerson">Your Name &amp; Designation <span class="req">*</span></label>
-            <input type="text" id="contactPerson" placeholder="e.g., Rajesh Verma, Director" />
-            <div class="error-text" id="errContactPerson"></div>
-          </div>
-          <div class="field">
-            <label for="phone">Phone / WhatsApp Number <span class="req">*</span></label>
-            <input type="tel" id="phone" placeholder="e.g., +91 98XXXXXXXX" />
-            <div class="error-text" id="errPhone"></div>
-          </div>
-          <div class="field">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" placeholder="name@company.com" />
-          </div>
-          <div class="field">
-            <label for="domain">Primary Domain <span class="req">*</span></label>
-            <select id="domain">
-              <option value="">-- Select Domain --</option>
-              <option value="Manufacturing & Export">Manufacturing &amp; Export (Domestic + Overseas Supply)</option>
-              <option value="Wholesale & Retail ERP">Wholesale &amp; Retail ERP / POS Billing</option>
-              <option value="School & Institute Management">School &amp; Institute Management</option>
-              <option value="Custom ERP / Workflow">Custom ERP / Business Workflow</option>
-              <option value="Web / Mobile App">Web / Android / Desktop Application</option>
-              <option value="Other">Other</option>
-            </select>
-            <div class="error-text" id="errDomain"></div>
-          </div>
-          <div class="field">
-            <label for="scale">Users, Branches &amp; Daily Volume</label>
-            <input type="text" id="scale" placeholder="e.g., 25 staff, 2 plants, 300+ invoices/day" />
+    </header>
+    <main class="container">
+      <section class="hero" aria-labelledby="pageTitle">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> YOUR IDEAS. OUR NEXT CHAPTER.</p>
+          <h1 id="pageTitle">
+            Big ideas start with<br />a little <em>understanding.</em>
+          </h1>
+          <p>
+            Tell us what your business needs. We’ll help turn the everyday<br
+              class="desktop-break"
+            />
+            challenges into software that feels made for you.
+          </p>
+          <div class="hero-tags">
+            <span><i aria-hidden="true">◷</i> About 8–10 minutes</span
+            ><span
+              ><i aria-hidden="true">✓</i> No technical knowledge needed</span
+            >
           </div>
         </div>
-
-        <div class="field">
-          <label for="businessSummary">Current Process &amp; Main Pain Points (Free Text)</label>
-          <textarea id="businessSummary" placeholder="Describe how you currently manage billing, stock, orders, production, or overseas shipments, and what problems you want software to solve..."></textarea>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-orbit"></div>
+          <div class="art-paper paper-back"></div>
+          <div class="art-paper paper-front">
+            <span class="art-mini">A LITTLE CLARITY</span>
+            <div class="art-line long"></div>
+            <div class="art-line"></div>
+            <div class="art-check">✓ <span>Your vision, understood.</span></div>
+            <div class="art-line short"></div>
+            <div class="art-sign">Let’s build something meaningful.</div>
+          </div>
+          <div class="art-spark">✳</div>
+          <div class="art-caption">THOUGHTFULLY BUILT, TOGETHER</div>
         </div>
       </section>
-
-      <!-- STEP 2 -->
-      <section class="panel" data-panel="2">
-        <h2 class="section-heading">2. Core Modules &amp; Export Requirements</h2>
-        <p class="section-desc">Select required modules and specify overseas export workflows if you manufacture in India and supply outside India.</p>
-
-        <div class="field">
-          <label>Core Modules Needed</label>
-          <div class="chip-grid" id="moduleChips">
-            <label class="chip-card"><input type="checkbox" value="GST Billing & POS" /> GST Billing &amp; POS</label>
-            <label class="chip-card"><input type="checkbox" value="Double-Entry Accounting & Ledger" /> Double-Entry Accounting &amp; Ledger</label>
-            <label class="chip-card"><input type="checkbox" value="Inventory, Batch & Warehouse" /> Inventory, Batch &amp; Warehouse</label>
-            <label class="chip-card"><input type="checkbox" value="Production / BOM / Job Work" /> Production / BOM / Job Work</label>
-            <label class="chip-card"><input type="checkbox" value="Purchase, Vendor & Order CRM" /> Purchase, Vendor &amp; Order CRM</label>
-            <label class="chip-card"><input type="checkbox" value="Export & Carton Packing Suite" /> Export &amp; Carton Packing Suite</label>
-            <label class="chip-card"><input type="checkbox" value="HR, Attendance & Payroll" /> HR, Attendance &amp; Payroll</label>
-            <label class="chip-card"><input type="checkbox" value="Role-Based Approvals & Reports" /> Role-Based Approvals &amp; Reports</label>
-          </div>
-        </div>
-
-        <div class="export-box">
-          <div class="export-title">Export &amp; International Supply (India Manufacturing to Overseas Markets)</div>
-          <p class="section-desc" style="margin-bottom: 14px;">Enable if you manufacture in India and ship goods to international buyers.</p>
-
-          <div class="field">
-            <label><input type="checkbox" id="exportEnabled" style="width:auto; margin-right:8px;" /> Yes, we need International Export &amp; Overseas Supply features</label>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="incoterms">Incoterms &amp; Billing Currencies</label>
-              <input type="text" id="incoterms" placeholder="e.g., FOB, CIF, EXW, DDP | USD, EUR, GBP, AED" />
+      <div class="portal-layout" id="discovery">
+        <aside class="journey">
+          <p class="eyebrow">YOUR PROJECT BRIEF</p>
+          <h2>A clear path<br />to a better solution.</h2>
+          <p class="journey-intro">
+            One step at a time. We’ll take care of the technical bits.
+          </p>
+          <nav class="stepper" aria-label="Project brief steps">
+            <button type="button" class="step-btn active" data-step="1">
+              <span class="step-number">01</span
+              ><span
+                ><span class="step-label">Your business</span
+                ><span class="step-detail">Let’s get to know you</span></span
+              ><span class="step-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="step-btn" data-step="2">
+              <span class="step-number">02</span
+              ><span
+                ><span class="step-label">What you need</span
+                ><span class="step-detail"
+                  >The right tools for your work</span
+                ></span
+              ><span class="step-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="step-btn" data-step="3">
+              <span class="step-number">03</span
+              ><span
+                ><span class="step-label">A little more detail</span
+                ><span class="step-detail"
+                  >Thoughtful follow-up questions</span
+                ></span
+              ><span class="step-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="step-btn" data-step="4">
+              <span class="step-number">04</span
+              ><span
+                ><span class="step-label">The practical bits</span
+                ><span class="step-detail"
+                  >Timeline, budget & preferences</span
+                ></span
+              ><span class="step-check" aria-hidden="true">✓</span>
+            </button>
+            <button type="button" class="step-btn" data-step="5">
+              <span class="step-number">05</span
+              ><span
+                ><span class="step-label">Review & submit</span
+                ><span class="step-detail"
+                  >Your vision, all in one place</span
+                ></span
+              ><span class="step-check" aria-hidden="true">✓</span>
+            </button>
+          </nav>
+          <div class="journey-note">
+            <span class="note-icon" aria-hidden="true">↗</span>
+            <div>
+              <strong>Not sure about an answer?</strong>
+              <p>
+                That’s okay. Tell us what you know, and we’ll figure out the
+                rest together.
+              </p>
             </div>
-            <div class="field">
-              <label for="exportCompliance">Compliance &amp; Export Documents</label>
-              <input type="text" id="exportCompliance" placeholder="e.g., IEC, GST LUT, AD Code, Commercial Invoice, Packing List, COO, BL/AWB" />
-            </div>
-            <div class="field">
-              <label for="exportLogistics">Ports, HS Codes &amp; Freight / Customs</label>
-              <input type="text" id="exportLogistics" placeholder="e.g., Nhava Sheva / Mundra / ICD, HS codes, CHA/freight forwarder details" />
-            </div>
-            <div class="field">
-              <label for="packingSpecs">Cartons, Pallets, CBM &amp; Weight</label>
-              <input type="text" id="packingSpecs" placeholder="e.g., Master carton count, net/gross weight, CBM, buyer barcode/labels" />
-            </div>
           </div>
-
-          <div class="field" style="margin-bottom: 0;">
-            <label for="exportNotes">Detailed Export Workflow &amp; Buyer Requirements (Free Text)</label>
-            <textarea id="exportNotes" placeholder="Write any specific export needs: proforma/commercial invoices, multi-currency payment/realization tracking, buyer-specific packing lists, customs/CHA handoffs, etc."></textarea>
+          <a class="sidebar-contact" href="mailto:support.arthinfo@gmail.com"
+            >support.arthinfo@gmail.com <span aria-hidden="true">↗</span></a
+          >
+        </aside>
+        <div class="form-column">
+          <div class="form-meta">
+            <span id="stepMeta">LET’S START WITH YOU</span
+            ><span id="saveStatus" role="status"
+              >Draft stays in this browser tab</span
+            >
           </div>
-        </div>
-
-        <div class="field">
-          <label for="customWorkflowNotes">Additional Custom Module &amp; Workflow Notes (Free Text)</label>
-          <textarea id="customWorkflowNotes" placeholder="List any custom forms, approvals, print formats, or special rules specific to your business..."></textarea>
-        </div>
-      </section>
-
-      <!-- STEP 3 -->
-      <section class="panel" data-panel="3">
-        <h2 class="section-heading">3. Contextual Cross-Questions</h2>
-        <p class="section-desc">Answer these targeted follow-up questions so we can scope edge cases accurately before building.</p>
-
-        <div id="crossQuestionsList"></div>
-
-        <div class="field">
-          <label for="extraClarifications">Any Other Specific Question or Clarification (Free Text)</label>
-          <textarea id="extraClarifications" placeholder="Add any additional details about users, approvals, multi-currency rules, or special cases..."></textarea>
-        </div>
-      </section>
-
-      <!-- STEP 4 -->
-      <section class="panel" data-panel="4">
-        <h2 class="section-heading">4. Deployment Mode, Integrations &amp; Timeline</h2>
-        <p class="section-desc">Specify how you want to run the system, what external tools it should connect with, and your target schedule.</p>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="deploymentMode">Preferred Deployment Architecture</label>
-            <select id="deploymentMode">
-              <option value="Cloud Web App (Access anywhere)">Cloud Web App (Access anywhere)</option>
-              <option value="Offline-First Desktop + Local Sync">Offline-First Desktop + Local Sync</option>
-              <option value="Hybrid (Desktop POS/Plant + Cloud Sync)">Hybrid (Desktop POS/Plant + Cloud Sync)</option>
-              <option value="On-Premise / Private Server">On-Premise / Private Server</option>
-            </select>
+          <div
+            class="progress-track"
+            role="progressbar"
+            aria-label="Current step"
+            aria-valuemin="1"
+            aria-valuemax="5"
+            aria-valuenow="1"
+          >
+            <div id="progressFill"></div>
           </div>
-          <div class="field">
-            <label for="timeline">Target Go-Live Timeline</label>
-            <select id="timeline">
-              <option value="Urgent (Within 2-4 weeks)">Urgent (Within 2–4 weeks)</option>
-              <option value="Standard (1-2 months)">Standard (1–2 months)</option>
-              <option value="Phased Rollout (2-3+ months)">Phased Rollout (2–3+ months)</option>
-              <option value="Exploring / Planning">Exploring / Planning</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="budgetRange">Estimated Budget Range</label>
-            <select id="budgetRange">
-              <option value="To be discussed after scope">To be discussed after scope</option>
-              <option value="Under ₹50,000">Under ₹50,000</option>
-              <option value="₹50,000 - ₹1,50,000">₹50,000 – ₹1,50,000</option>
-              <option value="₹1,50,000 - ₹3,50,000">₹1,50,000 – ₹3,50,000</option>
-              <option value="₹3,50,000+">₹3,50,000+</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="dataMigration">Existing Data / Software Migration</label>
-            <select id="dataMigration">
-              <option value="Fresh start (New data)">Fresh start (New data)</option>
-              <option value="Import from Excel / CSV">Import from Excel / CSV</option>
-              <option value="Migrate from Tally / Busy / Legacy ERP">Migrate from Tally / Busy / Legacy ERP</option>
-            </select>
-          </div>
-        </div>
+          <div class="main-card">
+            <div
+              id="serviceNotice"
+              class="service-notice"
+              role="status"
+              hidden
+            ></div>
+            <form id="briefForm" novalidate>
+              <!-- STEP 1 -->
+              <section class="panel active" data-panel="1">
+                <h2 class="section-heading">First, a little about you.</h2>
+                <p class="section-desc">
+                  Every business has its own story. Help us understand yours.
+                  <span class="required-note">* Required</span>
+                </p>
 
-        <div class="field">
-          <label>Integrations &amp; Hardware Needed</label>
-          <div class="chip-grid" id="integrationChips">
-            <label class="chip-card"><input type="checkbox" value="WhatsApp Alerts / PDF Sharing" /> WhatsApp Alerts / PDF Sharing</label>
-            <label class="chip-card"><input type="checkbox" value="Payment Gateway / UPI QR" /> Payment Gateway / UPI QR</label>
-            <label class="chip-card"><input type="checkbox" value="Thermal / Laser / Barcode Printers" /> Thermal / Laser / Barcode Printers</label>
-            <label class="chip-card"><input type="checkbox" value="Email / SMS / PDF Reports" /> Email / SMS / PDF Reports</label>
-            <label class="chip-card"><input type="checkbox" value="Tally / Accounting Export" /> Tally / Accounting Export</label>
-            <label class="chip-card"><input type="checkbox" value="Biometric / Scanner / Scale" /> Biometric / Scanner / Scale</label>
-          </div>
-        </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="orgName"
+                      >Business / organization name
+                      <span class="req">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="orgName"
+                      autocomplete="organization"
+                      placeholder="e.g. Sunrise Enterprises"
+                    />
+                    <div class="error-text" id="errOrgName"></div>
+                  </div>
+                  <div class="field">
+                    <label for="contactPerson"
+                      >Your name &amp; role <span class="req">*</span></label
+                    >
+                    <input
+                      type="text"
+                      id="contactPerson"
+                      autocomplete="name"
+                      placeholder="e.g. Priya Sharma, Founder"
+                    />
+                    <div class="error-text" id="errContactPerson"></div>
+                  </div>
+                  <div class="field">
+                    <label for="phone"
+                      >Phone / WhatsApp number <span class="req">*</span></label
+                    >
+                    <input
+                      type="tel"
+                      id="phone"
+                      autocomplete="tel"
+                      placeholder="e.g. +91 98765 43210"
+                    />
+                    <div class="error-text" id="errPhone"></div>
+                  </div>
+                  <div class="field">
+                    <label for="email">Email Address</label>
+                    <input
+                      type="email"
+                      id="email"
+                      autocomplete="email"
+                      placeholder="name@company.com"
+                    />
+                    <div class="error-text" id="errEmail"></div>
+                  </div>
+                  <div class="field">
+                    <label for="domain"
+                      >What kind of business is it?
+                      <span class="req">*</span></label
+                    >
+                    <select id="domain">
+                      <option value="">Choose the closest match</option>
+                      <option value="Manufacturing & Export">
+                        Manufacturing &amp; Export (Domestic + Overseas Supply)
+                      </option>
+                      <option value="Wholesale & Retail ERP">
+                        Wholesale &amp; Retail ERP / POS Billing
+                      </option>
+                      <option value="School & Institute Management">
+                        School &amp; Institute Management
+                      </option>
+                      <option value="Custom ERP / Workflow">
+                        Custom ERP / Business Workflow
+                      </option>
+                      <option value="Web / Mobile App">
+                        Web / Android / Desktop Application
+                      </option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <div class="error-text" id="errDomain"></div>
+                  </div>
+                  <div class="field">
+                    <label for="scale"
+                      >How big is your team or operation?</label
+                    >
+                    <input
+                      type="text"
+                      id="scale"
+                      placeholder="e.g. 12 people, 2 locations, 100 orders a day"
+                    />
+                  </div>
+                </div>
 
-        <div class="field">
-          <label for="integrationNotes">Custom API, Hardware, or Commercial Notes (Free Text)</label>
-          <textarea id="integrationNotes" placeholder="Mention any third-party APIs, courier/CHA portals, printer models, or commercial preferences..."></textarea>
-        </div>
-      </section>
+                <div class="field">
+                  <label for="businessSummary"
+                    >What’s working today? What could be better?</label
+                  >
+                  <textarea
+                    id="businessSummary"
+                    placeholder="We currently use spreadsheets to track orders, but things get missed as we grow… Tell us in your own words. Hindi or English — both are welcome."
+                  ></textarea>
+                </div>
+                <div class="draft-preference">
+                  <label class="check-label"
+                    ><input
+                      type="checkbox"
+                      id="rememberDraft"
+                      aria-describedby="draftPrivacy"
+                    />
+                    Remember my draft on this device</label
+                  >
+                  <p id="draftPrivacy">
+                    Optional: resume within 7 days in this browser. Don’t enable
+                    this on a shared device. Otherwise, your draft stays in this
+                    tab.
+                  </p>
+                </div>
+              </section>
 
-      <!-- STEP 5 -->
-      <section class="panel" data-panel="5">
-        <h2 class="section-heading">5. Client Requirement Brief (CRB)</h2>
-        <p class="section-desc">Review your complete requirement summary and send it directly to Arth Info Solutions.</p>
+              <!-- STEP 2 -->
+              <section class="panel" data-panel="2">
+                <h2 class="section-heading">What would make work easier?</h2>
+                <p class="section-desc">
+                  Choose the areas you’d like help with. It’s okay if you don’t
+                  have it all figured out yet.
+                </p>
 
-        <div class="brief-paper">
-          <div class="brief-header">
-            <div class="brand">
-              <div class="arth-badge sm">अर्थ</div>
-              <div>
-                <div style="font-weight:700; color:var(--bg-indigo);">Arth Info Solutions</div>
-                <div style="font-size:12px; color:var(--text-muted);">Requirement Brief · +91 98397 00750 · tiwarishashikant994@gmail.com</div>
+                <div class="field">
+                  <label>What should your software help you do?</label>
+                  <div class="chip-grid" id="moduleChips">
+                    <label class="chip-card"
+                      ><input type="checkbox" value="GST Billing & POS" /> GST
+                      Billing &amp; POS</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Double-Entry Accounting & Ledger"
+                      />
+                      Double-Entry Accounting &amp; Ledger</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Inventory, Batch & Warehouse"
+                      />
+                      Inventory, Batch &amp; Warehouse</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Production / BOM / Job Work"
+                      />
+                      Production / BOM / Job Work</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Purchase, Vendor & Order CRM"
+                      />
+                      Purchase, Vendor &amp; Order CRM</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Export & Carton Packing Suite"
+                      />
+                      Export &amp; Carton Packing Suite</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="HR, Attendance & Payroll"
+                      />
+                      HR, Attendance &amp; Payroll</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Role-Based Approvals & Reports"
+                      />
+                      Role-Based Approvals &amp; Reports</label
+                    >
+                  </div>
+                </div>
+
+                <div class="export-box" id="exportBox">
+                  <div class="export-title">Do you ship internationally?</div>
+                  <p class="section-desc" style="margin-bottom: 14px">
+                    Only for businesses with international buyers. Otherwise,
+                    you can skip this.
+                  </p>
+
+                  <div class="field">
+                    <label
+                      ><input
+                        type="checkbox"
+                        id="exportEnabled"
+                        style="width: auto; margin-right: 8px"
+                      />
+                      Yes, we need export &amp; overseas supply features</label
+                    >
+                  </div>
+
+                  <div id="exportDetails" hidden>
+                    <div class="grid-2">
+                      <div class="field">
+                        <label for="incoterms"
+                          >Incoterms &amp; Billing Currencies</label
+                        >
+                        <input
+                          type="text"
+                          id="incoterms"
+                          placeholder="e.g., FOB, CIF, EXW, DDP | USD, EUR, GBP, AED"
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="exportCompliance"
+                          >Compliance &amp; Export Documents</label
+                        >
+                        <input
+                          type="text"
+                          id="exportCompliance"
+                          placeholder="e.g., IEC, GST LUT, AD Code, Commercial Invoice, Packing List, COO, BL/AWB"
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="exportLogistics"
+                          >Ports, HS Codes &amp; Freight / Customs</label
+                        >
+                        <input
+                          type="text"
+                          id="exportLogistics"
+                          placeholder="e.g., Nhava Sheva / Mundra / ICD, HS codes, CHA/freight forwarder details"
+                        />
+                      </div>
+                      <div class="field">
+                        <label for="packingSpecs"
+                          >Cartons, Pallets, CBM &amp; Weight</label
+                        >
+                        <input
+                          type="text"
+                          id="packingSpecs"
+                          placeholder="e.g., Master carton count, net/gross weight, CBM, buyer barcode/labels"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 0">
+                      <label for="exportNotes"
+                        >Detailed Export Workflow &amp; Buyer
+                        Requirements</label
+                      >
+                      <textarea
+                        id="exportNotes"
+                        placeholder="Write any specific export needs: proforma/commercial invoices, multi-currency payment/realization tracking, buyer-specific packing lists, customs/CHA handoffs, etc."
+                      ></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="customWorkflowNotes"
+                    >Additional Custom Module &amp; Workflow Notes</label
+                  >
+                  <textarea
+                    id="customWorkflowNotes"
+                    placeholder="List any custom forms, approvals, print formats, or special rules specific to your business..."
+                  ></textarea>
+                </div>
+              </section>
+
+              <!-- STEP 3 -->
+              <section class="panel" data-panel="3">
+                <h2 class="section-heading">Let’s connect a few dots.</h2>
+                <p class="section-desc">
+                  A few thoughtful questions now can save a lot of
+                  back-and-forth later. Answer what you can.
+                </p>
+
+                <div class="ai-box">
+                  <span class="ai-mark" aria-hidden="true">✧</span>
+                  <div>
+                    <strong>A more personal brief, with Gemini</strong>
+                    <p>
+                      With your permission, we can share your project details
+                      with Google Gemini to suggest relevant questions. Your
+                      name, phone and email fields are excluded. Please don’t
+                      put sensitive information in project notes.
+                    </p>
+                    <label class="check-label"
+                      ><input type="checkbox" id="aiConsent" /> I agree to AI
+                      processing of my project details.</label
+                    ><button
+                      type="button"
+                      class="btn btn-secondary"
+                      id="generateQuestionsBtn"
+                    >
+                      Personalize my questions <span aria-hidden="true">↗</span>
+                    </button>
+                    <p id="aiStatus" role="status">
+                      You can also continue with the standard questions below.
+                    </p>
+                  </div>
+                </div>
+                <div id="crossQuestionsList"></div>
+                <details id="earlierQuestions" hidden>
+                  <summary>Earlier questions &amp; your answers</summary>
+                  <div id="earlierQuestionsList"></div>
+                </details>
+
+                <div class="field">
+                  <label for="extraClarifications"
+                    >Any Other Specific Question or Clarification</label
+                  >
+                  <textarea
+                    id="extraClarifications"
+                    placeholder="Add any additional details about users, approvals, multi-currency rules, or special cases..."
+                  ></textarea>
+                </div>
+              </section>
+
+              <!-- STEP 4 -->
+              <section class="panel" data-panel="4">
+                <h2 class="section-heading">Now, the practical bits.</h2>
+                <p class="section-desc">
+                  A rough idea is plenty. We’ll recommend the best approach
+                  after we understand your needs.
+                </p>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="deploymentMode"
+                      >Where would you like to use it?</label
+                    >
+                    <select id="deploymentMode">
+                      <option value="Not sure — please recommend">
+                        Not sure — please recommend
+                      </option>
+                      <option value="Cloud Web App (Access anywhere)">
+                        Cloud Web App (Access anywhere)
+                      </option>
+                      <option value="Offline-First Desktop + Local Sync">
+                        Offline-First Desktop + Local Sync
+                      </option>
+                      <option value="Hybrid (Desktop POS/Plant + Cloud Sync)">
+                        Hybrid (Desktop POS/Plant + Cloud Sync)
+                      </option>
+                      <option value="On-Premise / Private Server">
+                        On-Premise / Private Server
+                      </option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="timeline">Target Go-Live Timeline</label>
+                    <select id="timeline">
+                      <option value="Flexible — let’s discuss">
+                        Flexible — let’s discuss
+                      </option>
+                      <option value="Urgent (Within 2-4 weeks)">
+                        Urgent (Within 2–4 weeks)
+                      </option>
+                      <option value="Standard (1-2 months)">
+                        Standard (1–2 months)
+                      </option>
+                      <option value="Phased Rollout (2-3+ months)">
+                        Phased Rollout (2–3+ months)
+                      </option>
+                      <option value="Exploring / Planning">
+                        Exploring / Planning
+                      </option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="budgetRange">Estimated Budget Range</label>
+                    <select id="budgetRange">
+                      <option value="To be discussed after scope">
+                        To be discussed after scope
+                      </option>
+                      <option value="Under ₹50,000">Under ₹50,000</option>
+                      <option value="₹50,000 - ₹1,50,000">
+                        ₹50,000 – ₹1,50,000
+                      </option>
+                      <option value="₹1,50,000 - ₹3,50,000">
+                        ₹1,50,000 – ₹3,50,000
+                      </option>
+                      <option value="₹3,50,000+">₹3,50,000+</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="dataMigration"
+                      >Existing Data / Software Migration</label
+                    >
+                    <select id="dataMigration">
+                      <option value="Fresh start (New data)">
+                        Fresh start (New data)
+                      </option>
+                      <option value="Import from Excel / CSV">
+                        Import from Excel / CSV
+                      </option>
+                      <option value="Migrate from Tally / Busy / Legacy ERP">
+                        Migrate from Tally / Busy / Legacy ERP
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Integrations &amp; Hardware Needed</label>
+                  <div class="chip-grid" id="integrationChips">
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="WhatsApp Alerts / PDF Sharing"
+                      />
+                      WhatsApp Alerts / PDF Sharing</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Payment Gateway / UPI QR"
+                      />
+                      Payment Gateway / UPI QR</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Thermal / Laser / Barcode Printers"
+                      />
+                      Thermal / Laser / Barcode Printers</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Email / SMS / PDF Reports"
+                      />
+                      Email / SMS / PDF Reports</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Tally / Accounting Export"
+                      />
+                      Tally / Accounting Export</label
+                    >
+                    <label class="chip-card"
+                      ><input
+                        type="checkbox"
+                        value="Biometric / Scanner / Scale"
+                      />
+                      Biometric / Scanner / Scale</label
+                    >
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="integrationNotes"
+                    >Custom API, Hardware, or Commercial Notes</label
+                  >
+                  <textarea
+                    id="integrationNotes"
+                    placeholder="Mention any third-party APIs, courier/CHA portals, printer models, or commercial preferences..."
+                  ></textarea>
+                </div>
+              </section>
+
+              <!-- STEP 5 -->
+              <section class="panel" data-panel="5">
+                <h2 class="section-heading">Your vision, all in one place.</h2>
+                <p class="section-desc">
+                  Take a moment to review. To change anything, choose a step on
+                  the left (or above on mobile).
+                </p>
+
+                <div class="review-banner">
+                  <span aria-hidden="true">✓</span>
+                  <div>
+                    <strong>Ready for a real conversation.</strong>
+                    <p>
+                      Your brief helps us come prepared with the right
+                      questions, not a generic pitch.
+                    </p>
+                  </div>
+                </div>
+                <div id="reviewSummary"></div>
+                <label class="consent-box"
+                  ><input type="checkbox" id="submitConsent" /><span
+                    >I agree to send this brief and all follow-up answers to
+                    Arth Info Solutions at
+                    <strong>support.arthinfo@gmail.com</strong> so the team can
+                    contact me about my project.</span
+                  ></label
+                >
+                <p class="privacy-note">
+                  No email copy is sent to you or any other recipient. The email
+                  provider processes the message for delivery. AI processing is
+                  optional and separate. Please do not include passwords, bank
+                  details or other sensitive information.
+                </p>
+                <div class="honeypot" aria-hidden="true">
+                  <label for="website">Leave this empty</label
+                  ><input
+                    id="website"
+                    type="text"
+                    tabindex="-1"
+                    autocomplete="off"
+                  />
+                </div>
+                <p id="actionToast" role="status" class="action-status"></p>
+              </section>
+
+              <div class="nav-bar">
+                <button type="button" class="btn btn-back" id="prevBtn">
+                  <span aria-hidden="true">←</span> Back
+                </button>
+                <div
+                  style="font-size: 13px; color: var(--text-muted)"
+                  id="stepIndicator"
+                >
+                  Step 1 of 5
+                </div>
+                <button type="button" class="btn btn-primary" id="nextBtn">
+                  Continue <span aria-hidden="true">→</span>
+                </button>
               </div>
-            </div>
-            <div id="briefDate" style="font-size:12px; color:var(--text-muted);"></div>
+            </form>
+            <section
+              id="successPanel"
+              class="success-panel"
+              hidden
+              tabindex="-1"
+            >
+              <span class="success-icon" aria-hidden="true">✓</span>
+              <p class="eyebrow">A GOOD BEGINNING</p>
+              <h2>Thank you for sharing<br />your story.</h2>
+              <p>
+                Your brief has been accepted by our email service for delivery
+                to Arth Info Solutions. Our team will review it and contact you
+                using the details you shared.
+              </p>
+              <p id="submissionReference" class="reference"></p>
+              <p class="privacy-note" id="draftClearNote">
+                This brief’s saved draft has been cleared from this browser. We
+                look forward to building something meaningful together.
+              </p>
+            </section>
           </div>
-          <pre class="brief-pre" id="briefOutput"></pre>
-        </div>
-
-        <div class="actions-row">
-          <a class="btn btn-gold" id="whatsappShareBtn" href="#" target="_blank" rel="noopener">Send via WhatsApp (9839700750)</a>
-          <a class="btn btn-primary" id="emailShareBtn" href="#">Send via Email</a>
-          <button type="button" class="btn btn-secondary" id="copyBriefBtn">Copy Brief</button>
-          <button type="button" class="btn btn-secondary" id="printBriefBtn">Print / Save PDF</button>
-          <button type="button" class="btn btn-danger-outline" id="resetPortalBtn">Reset Form</button>
-        </div>
-        <div class="toast" id="actionToast"></div>
-      </section>
-
-      <div class="nav-bar">
-        <button type="button" class="btn btn-secondary" id="prevBtn">Previous</button>
-        <div style="font-size:13px; color:var(--text-muted);" id="stepIndicator">Step 1 of 5</div>
-        <button type="button" class="btn btn-primary" id="nextBtn">Next Step</button>
-      </div>
-    </div>
-  </main>
-
-  <footer>
-    <div class="container footer-inner">
-      <div class="brand">
-        <div class="arth-badge sm">अर्थ</div>
-        <div>
-          <strong style="color:#ffffff;">Arth Info Solutions</strong> · Custom Software, ERP &amp; Export Solutions
+          <div class="below-form">
+            <span aria-hidden="true">♧</span> Your ideas are in good company. No
+            pressure, no obligation.
+          </div>
         </div>
       </div>
-      <div>
-        WhatsApp: <a href="https://wa.me/919839700750" style="color:var(--accent-gold-bright);">+91 98397 00750</a> |
-        Email: <a href="mailto:tiwarishashikant994@gmail.com" style="color:var(--accent-gold-bright);">tiwarishashikant994@gmail.com</a>
+    </main>
+    <footer>
+      <div class="container footer-inner">
+        <span>© <span id="year">2026</span> Arth Info Solutions</span
+        ><a href="tel:+919839700750">+91 98397 00750</a>
+        <a href="mailto:support.arthinfo@gmail.com"
+          >support.arthinfo@gmail.com</a
+        >
       </div>
-    </div>
-  </footer>
-
-  <script>
-    (function () {
-      const STORAGE_KEY = "arth_info_solutions_discovery_v1";
-      const totalSteps = 5;
-
-      const defaultState = {
-        currentStep: 1,
-        orgName: "",
-        contactPerson: "",
-        phone: "",
-        email: "",
-        domain: "",
-        scale: "",
-        businessSummary: "",
-        modules: [],
-        exportEnabled: false,
-        incoterms: "",
-        exportCompliance: "",
-        exportLogistics: "",
-        packingSpecs: "",
-        exportNotes: "",
-        customWorkflowNotes: "",
-        qaAnswers: {},
-        extraClarifications: "",
-        deploymentMode: "Cloud Web App (Access anywhere)",
-        timeline: "Standard (1-2 months)",
-        budgetRange: "To be discussed after scope",
-        dataMigration: "Fresh start (New data)",
-        integrations: [],
-        integrationNotes: ""
-      };
-
-      let state = loadState();
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...defaultState };
-          return { ...defaultState, ...JSON.parse(raw) };
-        } catch (e) {
-          return { ...defaultState };
-        }
-      }
-
-      function saveState(label) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          const el = document.getElementById("saveStatus");
-          if (el) {
-            const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            el.textContent = label || ("Saved locally at " + now);
-          }
-        } catch (e) {
-          // Ignore storage quota errors
-        }
-      }
-
-      function getCheckedValues(containerId) {
-        return Array.from(document.querySelectorAll("#" + containerId + " input[type='checkbox']:checked")).map(
-          (cb) => cb.value
-        );
-      }
-
-      function setCheckedValues(containerId, values) {
-        const set = new Set(values || []);
-        document.querySelectorAll("#" + containerId + " input[type='checkbox']").forEach((cb) => {
-          cb.checked = set.has(cb.value);
-          cb.closest(".chip-card")?.classList.toggle("active", cb.checked);
-        });
-      }
-
-      function buildQuestions() {
-        const isExport = state.exportEnabled || state.domain === "Manufacturing & Export" || state.modules.includes("Export & Carton Packing Suite");
-        const list = [
-          {
-            id: "multiUser",
-            q: "How many users and approval levels need access across departments or branches?",
-            options: ["1–5 Users (Single Desk)", "6–25 Users (Multi-Role)", "25+ Users / Multi-Branch"]
-          },
-          {
-            id: "reporting",
-            q: "Which daily or monthly operational reports are most critical for management?",
-            options: ["Sales, Stock & Cashflow", "GST, Ledgers & Outstanding", "Order-to-Dispatch & Profitability"]
-          }
-        ];
-
-        if (isExport) {
-          list.push({
-            id: "exportDocsFlow",
-            q: "For overseas shipments, how should export invoices, packing lists, and buyer currencies be handled?",
-            options: ["Multi-Currency (USD/EUR) + Commercial/Packing Docs", "Full IEC / LUT / AD Code / Port & CHA Tracking", "Custom Buyer Packing & Carton Labels"]
-          });
-        } else {
-          list.push({
-            id: "offlineNeed",
-            q: "Do your counters or sites require uninterrupted billing/entry when internet is slow or down?",
-            options: ["Yes, Offline-First + Sync", "Cloud Browser Access is Enough", "Need Both"]
-          });
-        }
-
-        return list;
-      }
-
-      function renderCrossQuestions() {
-        const container = document.getElementById("crossQuestionsList");
-        const questions = buildQuestions();
-        container.innerHTML = "";
-
-        questions.forEach((item) => {
-          const currentVal = state.qaAnswers[item.id] || "";
-          const card = document.createElement("div");
-          card.className = "qa-card";
-
-          const qDiv = document.createElement("div");
-          qDiv.className = "qa-question";
-          qDiv.textContent = item.q;
-          card.appendChild(qDiv);
-
-          const pillsWrap = document.createElement("div");
-          pillsWrap.className = "quick-opts";
-
-          item.options.forEach((opt) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "opt-pill" + (currentVal === opt ? " selected" : "");
-            btn.textContent = opt;
-            btn.addEventListener("click", () => {
-              state.qaAnswers[item.id] = opt;
-              input.value = opt;
-              pillsWrap.querySelectorAll(".opt-pill").forEach((p) => p.classList.remove("selected"));
-              btn.classList.add("selected");
-              saveState();
-              if (state.currentStep === 5) renderBrief();
-            });
-            pillsWrap.appendChild(btn);
-          });
-
-          card.appendChild(pillsWrap);
-
-          const input = document.createElement("input");
-          input.type = "text";
-          input.placeholder = "Type or refine your answer...";
-          input.value = currentVal;
-          input.addEventListener("input", () => {
-            state.qaAnswers[item.id] = input.value;
-            saveState();
-            if (state.currentStep === 5) renderBrief();
-          });
-          card.appendChild(input);
-
-          container.appendChild(card);
-        });
-      }
-
-      function validateStep1() {
-        let valid = true;
-        const orgVal = document.getElementById("orgName").value.trim();
-        const personVal = document.getElementById("contactPerson").value.trim();
-        const phoneVal = document.getElementById("phone").value.trim();
-        const domainVal = document.getElementById("domain").value;
-
-        const errOrg = document.getElementById("errOrgName");
-        const errPerson = document.getElementById("errContactPerson");
-        const errPhone = document.getElementById("errPhone");
-        const errDomain = document.getElementById("errDomain");
-
-        errOrg.textContent = "";
-        errPerson.textContent = "";
-        errPhone.textContent = "";
-        errDomain.textContent = "";
-
-        if (!orgVal) {
-          errOrg.textContent = "Please enter organization or business name.";
-          valid = false;
-        }
-        if (!personVal) {
-          errPerson.textContent = "Please enter your name and designation.";
-          valid = false;
-        }
-        if (!phoneVal) {
-          errPhone.textContent = "Please enter a contact or WhatsApp number.";
-          valid = false;
-        }
-        if (!domainVal) {
-          errDomain.textContent = "Please select a primary domain.";
-          valid = false;
-        }
-        return valid;
-      }
-
-      function syncFormToState() {
-        state.orgName = document.getElementById("orgName").value.trim();
-        state.contactPerson = document.getElementById("contactPerson").value.trim();
-        state.phone = document.getElementById("phone").value.trim();
-        state.email = document.getElementById("email").value.trim();
-        state.domain = document.getElementById("domain").value;
-        state.scale = document.getElementById("scale").value.trim();
-        state.businessSummary = document.getElementById("businessSummary").value.trim();
-
-        state.modules = getCheckedValues("moduleChips");
-        state.exportEnabled = document.getElementById("exportEnabled").checked;
-        state.incoterms = document.getElementById("incoterms").value.trim();
-        state.exportCompliance = document.getElementById("exportCompliance").value.trim();
-        state.exportLogistics = document.getElementById("exportLogistics").value.trim();
-        state.packingSpecs = document.getElementById("packingSpecs").value.trim();
-        state.exportNotes = document.getElementById("exportNotes").value.trim();
-        state.customWorkflowNotes = document.getElementById("customWorkflowNotes").value.trim();
-
-        state.extraClarifications = document.getElementById("extraClarifications").value.trim();
-
-        state.deploymentMode = document.getElementById("deploymentMode").value;
-        state.timeline = document.getElementById("timeline").value;
-        state.budgetRange = document.getElementById("budgetRange").value;
-        state.dataMigration = document.getElementById("dataMigration").value;
-        state.integrations = getCheckedValues("integrationChips");
-        state.integrationNotes = document.getElementById("integrationNotes").value.trim();
-      }
-
-      function populateFormFromState() {
-        document.getElementById("orgName").value = state.orgName || "";
-        document.getElementById("contactPerson").value = state.contactPerson || "";
-        document.getElementById("phone").value = state.phone || "";
-        document.getElementById("email").value = state.email || "";
-        document.getElementById("domain").value = state.domain || "";
-        document.getElementById("scale").value = state.scale || "";
-        document.getElementById("businessSummary").value = state.businessSummary || "";
-
-        setCheckedValues("moduleChips", state.modules);
-        document.getElementById("exportEnabled").checked = Boolean(state.exportEnabled);
-        document.getElementById("incoterms").value = state.incoterms || "";
-        document.getElementById("exportCompliance").value = state.exportCompliance || "";
-        document.getElementById("exportLogistics").value = state.exportLogistics || "";
-        document.getElementById("packingSpecs").value = state.packingSpecs || "";
-        document.getElementById("exportNotes").value = state.exportNotes || "";
-        document.getElementById("customWorkflowNotes").value = state.customWorkflowNotes || "";
-
-        document.getElementById("extraClarifications").value = state.extraClarifications || "";
-
-        document.getElementById("deploymentMode").value = state.deploymentMode || "Cloud Web App (Access anywhere)";
-        document.getElementById("timeline").value = state.timeline || "Standard (1-2 months)";
-        document.getElementById("budgetRange").value = state.budgetRange || "To be discussed after scope";
-        document.getElementById("dataMigration").value = state.dataMigration || "Fresh start (New data)";
-        setCheckedValues("integrationChips", state.integrations);
-        document.getElementById("integrationNotes").value = state.integrationNotes || "";
-      }
-
-      function buildBriefText() {
-        syncFormToState();
-        const questions = buildQuestions();
-        const qaLines = questions
-          .map((q) => {
-            const ans = state.qaAnswers[q.id] || "Not specified";
-            return "- " + q.q + "\n  Answer: " + ans;
-          })
-          .join("\n");
-
-        const hasExport =
-          state.exportEnabled ||
-          state.domain === "Manufacturing & Export" ||
-          Boolean(state.incoterms || state.exportCompliance || state.exportLogistics || state.packingSpecs || state.exportNotes);
-
-        const exportSection = hasExport
-          ? [
-              "",
-              "[EXPORT & INTERNATIONAL SUPPLY]",
-              "Export Enabled: " + (state.exportEnabled ? "Yes" : "Discussed in Domain/Notes"),
-              "Incoterms & Currencies: " + (state.incoterms || "Not specified"),
-              "Compliance & Export Docs: " + (state.exportCompliance || "Not specified"),
-              "Ports, HS Codes & Freight/Customs: " + (state.exportLogistics || "Not specified"),
-              "Cartons, Pallets, CBM & Weight: " + (state.packingSpecs || "Not specified"),
-              "Export Notes: " + (state.exportNotes || "None")
-            ].join("\n")
-          : "";
-
-        return [
-          "CLIENT REQUIREMENT BRIEF — ARTH INFO SOLUTIONS",
-          "=============================================",
-          "[CLIENT & BUSINESS]",
-          "Organization: " + (state.orgName || "Not provided"),
-          "Contact Person: " + (state.contactPerson || "Not provided"),
-          "Phone / WhatsApp: " + (state.phone || "Not provided"),
-          "Email: " + (state.email || "Not provided"),
-          "Domain: " + (state.domain || "Not provided"),
-          "Scale (Users/Branches/Volume): " + (state.scale || "Not provided"),
-          "Current Process & Pain Points: " + (state.businessSummary || "None"),
-          "",
-          "[MODULES & CUSTOM WORKFLOW]",
-          "Selected Modules: " + (state.modules.length ? state.modules.join(", ") : "None selected"),
-          "Custom Workflow Notes: " + (state.customWorkflowNotes || "None"),
-          exportSection,
-          "",
-          "[CROSS-QUESTIONS]",
-          qaLines,
-          "Additional Clarifications: " + (state.extraClarifications || "None"),
-          "",
-          "[DEPLOYMENT, INTEGRATIONS & TIMELINE]",
-          "Deployment Mode: " + state.deploymentMode,
-          "Target Timeline: " + state.timeline,
-          "Budget Range: " + state.budgetRange,
-          "Data Migration: " + state.dataMigration,
-          "Integrations & Hardware: " + (state.integrations.length ? state.integrations.join(", ") : "None selected"),
-          "Integration & Commercial Notes: " + (state.integrationNotes || "None")
-        ]
-          .filter((line) => line !== undefined)
-          .join("\n");
-      }
-
-      function renderBrief() {
-        const text = buildBriefText();
-        document.getElementById("briefOutput").textContent = text;
-        document.getElementById("briefDate").textContent = "Generated: " + new Date().toLocaleDateString("en-IN");
-
-        const waUrl = "https://wa.me/919839700750?text=" + encodeURIComponent(text);
-        document.getElementById("whatsappShareBtn").href = waUrl;
-
-        const subject = encodeURIComponent("Requirement Brief — " + (state.orgName || "New Client") + " | Arth Info Solutions");
-        const body = encodeURIComponent(text);
-        document.getElementById("emailShareBtn").href = "mailto:tiwarishashikant994@gmail.com?subject=" + subject + "&body=" + body;
-      }
-
-      function goToStep(stepNum, skipValidation) {
-        syncFormToState();
-        if (!skipValidation && state.currentStep === 1 && stepNum > 1 && !validateStep1()) {
-          stepNum = 1;
-        }
-        state.currentStep = Math.max(1, Math.min(totalSteps, stepNum));
-        saveState();
-
-        document.querySelectorAll(".step-btn").forEach((btn) => {
-          btn.classList.toggle("active", Number(btn.dataset.step) === state.currentStep);
-        });
-        document.querySelectorAll(".panel").forEach((panel) => {
-          panel.classList.toggle("active", Number(panel.dataset.panel) === state.currentStep);
-        });
-
-        document.getElementById("stepIndicator").textContent = "Step " + state.currentStep + " of " + totalSteps;
-        document.getElementById("prevBtn").disabled = state.currentStep === 1;
-
-        const nextBtn = document.getElementById("nextBtn");
-        if (state.currentStep === totalSteps) {
-          nextBtn.textContent = "Refresh Brief";
-          renderBrief();
-        } else {
-          nextBtn.textContent = "Next Step";
-        }
-
-        if (state.currentStep === 3) {
-          renderCrossQuestions();
-        }
-      }
-
-      // Event bindings
-      document.querySelectorAll(".step-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = Number(btn.dataset.step);
-          if (target > 1 && !validateStep1()) {
-            goToStep(1, true);
-            return;
-          }
-          goToStep(target, true);
-        });
-      });
-
-      document.getElementById("prevBtn").addEventListener("click", () => {
-        goToStep(state.currentStep - 1, true);
-      });
-
-      document.getElementById("nextBtn").addEventListener("click", () => {
-        if (state.currentStep === totalSteps) {
-          renderBrief();
-          document.getElementById("actionToast").textContent = "Requirement Brief updated.";
-          return;
-        }
-        goToStep(state.currentStep + 1, false);
-      });
-
-      document.querySelectorAll("input, select, textarea").forEach((el) => {
-        el.addEventListener("input", () => {
-          syncFormToState();
-          saveState();
-        });
-        el.addEventListener("change", () => {
-          syncFormToState();
-          saveState();
-        });
-      });
-
-      document.getElementById("copyBriefBtn").addEventListener("click", async () => {
-        const text = buildBriefText();
-        const toast = document.getElementById("actionToast");
-        try {
-          await navigator.clipboard.writeText(text);
-          toast.textContent = "Requirement Brief copied to clipboard.";
-        } catch (e) {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          toast.textContent = "Requirement Brief copied to clipboard.";
-        }
-      });
-
-      document.getElementById("printBriefBtn").addEventListener("click", () => {
-        renderBrief();
-        window.print();
-      });
-
-      document.getElementById("resetPortalBtn").addEventListener("click", () => {
-        if (!confirm("Reset all entered requirement details and start fresh?")) return;
-        state = { ...defaultState };
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (e) {}
-        populateFormFromState();
-        renderCrossQuestions();
-        goToStep(1, true);
-        saveState("Draft cleared");
-        document.getElementById("actionToast").textContent = "Form reset.";
-      });
-
-      // Initial hydration
-      populateFormFromState();
-      renderCrossQuestions();
-      goToStep(state.currentStep || 1, true);
-    })();
-  </script>
-</body>
+    </footer>
+  </body>
 </html>
