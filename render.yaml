@@ -1,0 +1,38 @@
+# OPTIONAL PAID ALTERNATIVE ONLY. Selected free deployment uses apps-script/ and LAUNCH.md.
+services:
+  - type: web
+    name: arth-requirement-portal
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: submission-metadata
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.3
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: 1
+      - key: DATA_PATH
+        value: /var/data/submissions.sqlite
+      - key: ALLOWED_ORIGINS
+        value: https://shashikant994.github.io
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: 465
+      - key: SMTP_USER
+        value: support.arthinfo@gmail.com
+      - key: SMTP_FROM
+        value: support.arthinfo@gmail.com
+      - key: SMTP_PASS
+        sync: false
